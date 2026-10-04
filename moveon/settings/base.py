@@ -77,6 +77,11 @@ EMBEDDING_BACKEND = env("EMBEDDING_BACKEND", default="local")
 if EMBEDDING_BACKEND not in {"local", "gemini"}:
     raise ImproperlyConfigured("EMBEDDING_BACKEND must be 'local' or 'gemini'.")
 GEMINI_EMBEDDING_MODEL = env("GEMINI_EMBEDDING_MODEL", default="gemini-embedding-001")
+# Tried in order; a model returning 503/429/timeout moves on to the next one.
+GEMINI_MODEL_CHAIN = env.list(
+    "GEMINI_MODEL_CHAIN",
+    default=["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash"],
+)
 
 
 # Application definition
