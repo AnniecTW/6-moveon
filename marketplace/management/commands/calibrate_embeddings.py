@@ -29,10 +29,11 @@ from django.core.management.base import BaseCommand, CommandError
 
 from marketplace.embeddings import SIMILARITY_THRESHOLDS, GeminiEncoder, encode_query, load_encoder
 from marketplace.management.commands.evaluate_ai import (
-    A6_GOLD, A6_LISTINGS, EXTRA_SEARCH_CASES, ndcg5,
+    A6_GOLD, EXTRA_SEARCH_CASES, ndcg5,
 )
 from marketplace.pricing.initial import SOURCE_PATH, load_source, normalize
 from marketplace.pricing.semantic import MODEL_NAME, type_documents
+from marketplace.search_catalog import CATALOG_PATH
 from marketplace.search_semantic import listing_document
 
 OUTPUT_PATH = Path(settings.BASE_DIR) / "docs" / "search-calibration" / "gemini_calibration.json"
@@ -188,7 +189,7 @@ class Command(BaseCommand):
 
     # ---------------------------------------------------------------- search
     def _search_pairs(self, encoders):
-        listings = json.loads(A6_LISTINGS.read_text(encoding="utf-8"))["results"]
+        listings = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["results"]
         documents = [
             listing_document({"title": row["title"], "category": row["category"]["name"],
                               "description": row["description"]})

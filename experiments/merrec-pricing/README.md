@@ -53,7 +53,7 @@ python3 preprocessing/build_stable_merrec_v1.py \
   --output-dir preprocessing/output/final_v1
 ```
 
-The rebuilt CSV is `preprocessing/output/final_v1/stable_pricing_items_v1.csv`; the checked-in experiment copy is `data/stable_pricing_items_v1.csv`. Intermediate files and downloaded shards are local outputs and are not included in this repository.
+The rebuilt CSV is `preprocessing/output/final_v1/stable_pricing_items_v1.csv`; the checked-in copy used by the app is [`marketplace/pricing/data/stable_pricing_items_v1.csv`](../../marketplace/pricing/data/stable_pricing_items_v1.csv). Intermediate files and downloaded shards are local outputs and are not included in this repository.
 
 ## Preprocessing workflow
 
@@ -67,7 +67,7 @@ The final classifications are **not fully human-verified**, and items deferred f
 
 ## Using the CSV
 
-Use `data/stable_pricing_items_v1.csv` as the item-level experiment dataset. For an initial pricing task, use `price` as the prediction target; it is only the observed price associated with a `buy_comp` event, not a confirmed final payment. `observed_price_at_buy_comp` currently duplicates `price`, so do not include either column among input features. Reasonable starting features include `name`, `moveon_category`, `moveon_item_type`, `brand_name`, and `item_condition_name`. Treat `item_id` as an identifier for deduplication and split checks, and exclude it and `source_shard` from model features.
+Use [`marketplace/pricing/data/stable_pricing_items_v1.csv`](../../marketplace/pricing/data/stable_pricing_items_v1.csv) as the item-level experiment dataset. For an initial pricing task, use `price` as the prediction target; it is only the observed price associated with a `buy_comp` event, not a confirmed final payment. `observed_price_at_buy_comp` currently duplicates `price`, so do not include either column among input features. Reasonable starting features include `name`, `moveon_category`, `moveon_item_type`, `brand_name`, and `item_condition_name`. Treat `item_id` as an identifier for deduplication and split checks, and exclude it and `source_shard` from model features.
 
 ## Notes and limitations
 

@@ -31,24 +31,11 @@ from marketplace.browse import browse_context
 from marketplace.models import ItemCategory, ItemType, Listing
 from marketplace.pricing.initial import recommend
 from marketplace.pricing.semantic import suggest_types, suggestion_source
+from marketplace.search_catalog import A6_ITEM_TYPES, CATALOG_PATH
 
 ROOT = Path(settings.BASE_DIR)
-A6_LISTINGS = ROOT / "llm-test" / "listings.json"
 A6_GOLD = ROOT / "llm-test" / "gold_labels.json"
 OUTPUT_DIR = ROOT / "docs" / "A9-part3"
-
-# Item types for the A6 catalogue (A6 stored only the broad category).
-A6_ITEM_TYPES = {
-    1: "Chair", 2: "Nightstand", 10: "Sofa", 12: "Bookshelf", 14: "Sofa",
-    17: "Coffee Table", 24: "Bookshelf", 26: "Sofa", 27: "Desk", 29: "Dresser",
-    33: "Coffee Table", 34: "Dresser", 36: "Coffee Table", 38: "Bookshelf",
-    39: "Desk", 3: "Rug", 4: "Curtains", 6: "Lamp", 8: "Curtains", 13: "Vase",
-    15: "Planter", 16: "Rug", 19: "Wall Art", 20: "Lamp", 21: "Rug",
-    25: "Throw Blanket", 28: "Lamp", 31: "Wall Art", 32: "Lamp", 37: "Pillow",
-    40: "Curtains", 5: "Television", 7: "Monitor", 9: "Television",
-    18: "Speaker", 22: "Speaker", 30: "Television", 11: "Utensils",
-    23: "Microwave", 35: "Microwave",
-}
 
 # Search inputs: the eight A6 gold queries plus unseen paraphrases, filters,
 # multi-attribute requests and no-match cases. Labels are for evaluation only.
@@ -139,7 +126,7 @@ class Command(BaseCommand):
     def _seed(self):
         if Listing.objects.exists():
             raise CommandError("Seeding needs an empty listings table; use a throwaway DATABASE_PATH.")
-        rows = json.loads(A6_LISTINGS.read_text(encoding="utf-8"))["results"]
+        rows = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["results"]
         User = get_user_model()
         with transaction.atomic():
             seller, _ = User.objects.get_or_create(

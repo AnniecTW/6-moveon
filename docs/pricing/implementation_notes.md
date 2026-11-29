@@ -184,7 +184,7 @@ Paths are relative to `6-moveon/`.
 
 | Area | Files | Purpose |
 |---|---|---|
-| Pricing engine | `marketplace/pricing/initial.py`, `marketplace/pricing/semantic.py` | Source-backed medians, condition adjustment, sparse warnings, semantic type discovery |
+| Pricing engine | `marketplace/pricing/initial.py`, `marketplace/pricing/semantic.py`, `marketplace/pricing/data/stable_pricing_items_v1.csv` | Source-backed medians, condition adjustment, sparse warnings, semantic type discovery |
 | Analysis | `experiments/merrec-pricing/analysis/run_phase1.py`, `experiments/merrec-pricing/data/pricing_clean_v1.csv` | Reproducible cleaning and statistical evaluation |
 | Model and migration | `marketplace/models.py`, `marketplace/migrations/0017_listing_initial_valuation.py` | Optional brand and saved recommendation provenance; migration 0017 must be applied in each environment |
 | Django integration | `marketplace/forms.py`, `marketplace/views.py`, `marketplace/urls.py`, `marketplace/apps.py`, `marketplace/management/commands/sync_pricing_taxonomy.py` | Form validation, server recalculation, endpoints, model preload, and taxonomy sync |

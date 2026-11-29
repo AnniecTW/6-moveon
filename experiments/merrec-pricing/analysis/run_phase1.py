@@ -24,7 +24,7 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from marketplace.pricing.initial import load_source, recommend  # noqa: E402
+from marketplace.pricing.initial import SOURCE_PATH, load_source, recommend  # noqa: E402
 
 VALIDATION = ROOT / "docs/pricing/validation"
 DERIVED = ROOT / "experiments/merrec-pricing/data/pricing_clean_v1.csv"
@@ -74,7 +74,7 @@ def main():
     # Titles are needed in memory for duplicate-name leakage checks, but are
     # unnecessary in the persisted derived pricing table.
     data.drop(columns=["name"]).to_csv(DERIVED, index=False, quoting=csv.QUOTE_MINIMAL)
-    raw = pd.read_csv(ROOT / "experiments/merrec-pricing/data/stable_pricing_items_v1.csv")
+    raw = pd.read_csv(SOURCE_PATH)
     profile.update({
         "date_min": data.observed_at.min(), "date_max": data.observed_at.max(),
         "unique_names": int(raw.name.nunique()),
