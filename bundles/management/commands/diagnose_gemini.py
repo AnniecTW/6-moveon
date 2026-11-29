@@ -23,7 +23,7 @@ class Command(BaseCommand):
         if not api_key:
             self.stdout.write(self.style.ERROR("GEMINI_API_KEY is empty in settings/.env."))
             return
-        genai.configure(api_key=api_key)
+        genai.configure(api_key=api_key, transport="rest")
         self.stdout.write(f"SDK google-generativeai {genai.__version__}; configured model: {GEMINI_MODEL_NAME}")
 
         self.stdout.write("\n1) Does the key list the configured model?")

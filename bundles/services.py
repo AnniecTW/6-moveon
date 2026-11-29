@@ -34,7 +34,7 @@ GEMINI_MODEL_NAME = "gemini-3.6-flash"  # default if GEMINI_MODEL_CHAIN is unset
 # sink the request: each model in settings.GEMINI_MODEL_CHAIN gets one attempt
 # per sweep, with no SDK-level retries. Time is bounded by the budget below.
 GEMINI_CALL_TIMEOUT_SECONDS = 20
-GEMINI_TOTAL_BUDGET_SECONDS = 30
+GEMINI_TOTAL_BUDGET_SECONDS = 15
 GEMINI_CACHE_SECONDS = 600
 MAX_CANDIDATES_PER_CATEGORY = 5
 MAX_DESCRIPTION_CHARS = 160
