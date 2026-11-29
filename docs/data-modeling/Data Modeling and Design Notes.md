@@ -9,7 +9,7 @@
 
 ## Environment
 
-Development uses a dedicated conda environment, `moveon-env` (Python 3.12), with dependencies installed from `../../../requirements-notebook.txt`, which includes the web requirements plus the notebook and analysis packages. This matches the README's documented setup instructions.
+Development uses a dedicated conda environment, `moveon-env` (Python 3.12), with dependencies installed from `../../requirements.txt`. This matches the README's documented setup instructions.
 
 ## Model Scope
 
@@ -59,7 +59,7 @@ Considered putting `User` in a dedicated `accounts` app (a common Django convent
 
 Username `admin`, password `uiuc12345` (course-mandated password). The original assignment text gave two conflicting usernames in different sections (`mohitg2` and `tester`); `admin` was chosen instead to resolve the ambiguity cleanly rather than guessing which was authoritative.
 
-## Validation Demonstrations (*Refer to "Constraint Validation Evidence.md")
+## Validation Demonstrations (screenshots are in the `coursework-final` tag)
 
 1. **Single-field uniqueness** — `ItemCategory.category_name`: attempted to create a second `Furniture` category; Django Admin rejected the save with a "already exists" validation error before it reached the database.
 2. **Multi-field uniqueness** — `ItemType (category, item_type_name)`: created `Sofa` under `Furniture` twice; second attempt was rejected. Creating `Sofa` under a *different* category (`Electronics`) succeeded, confirming the constraint is scoped to the pair, not the name alone.
@@ -70,7 +70,7 @@ Username `admin`, password `uiuc12345` (course-mandated password). The original 
 
 ## Seed Data
 
-Realistic demo data is created via `python manage.py seed_demo_data` (a Django management command, `../../../marketplace/management/commands/seed_demo_data.py`), rather than only manual Admin entry, so it's reproducible and reviewable in source control. It creates:
+Realistic demo data is created via `python manage.py seed_demo_data` (a Django management command, `../../marketplace/management/commands/seed_demo_data.py`), rather than only manual Admin entry, so it's reproducible and reviewable in source control. It creates:
 
 - 4 student users (Alex, Jamie, Sam, Maya) plus the `admin` superuser.
 - 4 item categories and 10 item types.
@@ -92,7 +92,7 @@ A teammate audit flagged a few differences between this implementation and the t
 - **Login uses `username`, not `email`** — the spec explicitly allows this: "it is acceptable for `username` to remain Django's standard login/admin identifier while `email` is unique and represents the university email."
 - **`image_url` / `meetup_location` use `blank=True` (empty string) rather than `null=True`** — standard Django convention for optional text fields (avoids two different "no value" states, `NULL` vs. `''`, for the same field); not a data-loss or validation gap.
 
-If the team's canonical ERD doc is later revised to remove these allowances, these five points are exactly what would need to change in `../../../marketplace/models.py` / `bundles/models.py`.
+If the team's canonical ERD doc is later revised to remove these allowances, these five points are exactly what would need to change in `../../marketplace/models.py` / `bundles/models.py`.
 
 ## Participant Integrity Follow-Up
 
@@ -132,7 +132,7 @@ The follow-up does **not** change transaction lifecycle/uniqueness policy, accou
 ```bash
 conda create -n moveon-env python=3.12 -y
 conda activate moveon-env
-pip install -r requirements-notebook.txt
+pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser   # username: admin, password: uiuc12345
 python manage.py seed_demo_data

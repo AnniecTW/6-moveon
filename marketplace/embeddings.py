@@ -33,7 +33,7 @@ GEMINI_TEXTS_PER_REQUEST = 80
 # dresser scored 0.53 for "heat up food quickly"), so MiniLM's values would let
 # nearly everything through. A None value fails closed: search shows its
 # unavailable state instead of noise. Gemini values come from
-# `manage.py calibrate_embeddings` (docs/search-calibration/gemini_calibration.json).
+# `calibrate_embeddings` and its saved results in the evaluation-tools tag.
 SIMILARITY_THRESHOLDS = {
     "local": {
         # Retrieval favors recall because Llama checks the shortlist.
