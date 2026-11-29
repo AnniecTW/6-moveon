@@ -249,3 +249,4 @@ node_modules/
 
 # Local manual testing and deployment record; not part of the submission.
 /docs/A5_MANUAL_CHECKLIST_ZH.md
+.DS_Store
