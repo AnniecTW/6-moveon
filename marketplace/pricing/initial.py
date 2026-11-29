@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import median
 
 
-SOURCE_PATH = Path(__file__).resolve().parents[2] / "experiments/merrec-pricing/data/stable_pricing_items_v1.csv"
+SOURCE_PATH = Path(__file__).resolve().parent / "data" / "stable_pricing_items_v1.csv"
 POLICY_VERSION = "initial-v1.3"
 SOURCE_KIND = "UNVERIFIED_BUY_COMP_OBSERVED_PRICE"
 CENT = Decimal("0.01")

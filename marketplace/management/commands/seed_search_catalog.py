@@ -1,6 +1,6 @@
 """Add the A6 evaluation catalogue to a live database so AI search has stock.
 
-The 40 listings in llm-test/listings.json are the ones the A9 evaluation and
+The 40 listings in marketplace/fixtures/listings.json are the ones the A9 evaluation and
 the Gemini threshold calibration were measured on, so search quality on the
 deployed site matches the reported numbers. Titles and descriptions are kept
 exactly as evaluated; the listings belong to one inactive demo seller with no
@@ -17,21 +17,18 @@ categories and item types are reused case-insensitively.
 import json
 import uuid
 from decimal import Decimal
-from pathlib import Path
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import ProtectedError
 
-from marketplace.management.commands.evaluate_ai import A6_ITEM_TYPES
 from marketplace.models import ItemCategory, ItemType, Listing
+from marketplace.search_catalog import A6_ITEM_TYPES, CATALOG_PATH
 
 User = get_user_model()
 
-CATALOG_PATH = Path(settings.BASE_DIR) / "llm-test" / "listings.json"
 DEMO_USERNAME = "moveon-catalog-demo"
 DEMO_EMAIL = "catalog-demo@example.invalid"
 DEMO_DISPLAY_NAME = "MoveOn demo seller"

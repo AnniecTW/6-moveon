@@ -28,8 +28,9 @@ from marketplace.local_llm import (
     groq_chat, parse_listing_ids,
 )
 from marketplace.management.commands.evaluate_ai import (
-    A6_GOLD, A6_ITEM_TYPES, A6_LISTINGS, EXTRA_SEARCH_CASES, ndcg5, recall5,
+    A6_GOLD, EXTRA_SEARCH_CASES, ndcg5, recall5,
 )
+from marketplace.search_catalog import A6_ITEM_TYPES, CATALOG_PATH
 from marketplace.search_semantic import MAX_RERANK_CANDIDATES, listing_document
 
 ROOT = Path(settings.BASE_DIR)
@@ -111,7 +112,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Wrote {OUTPUT_PATH.relative_to(ROOT)}"))
 
     def _compare(self, api_key, model):
-        listings = json.loads(A6_LISTINGS.read_text(encoding="utf-8"))["results"]
+        listings = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["results"]
         # Same candidate shape as browse._local_llm_candidates after seeding.
         candidates = [{
             "pk": row["id"], "title": row["title"], "description": row["description"],
