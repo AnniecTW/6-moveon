@@ -177,8 +177,8 @@ PythonAnywhere's free tier (about 512 MB of disk, allowlisted outbound hosts) ca
 | Retrieval embeddings (also pricing suggestions) | `all-MiniLM-L6-v2`                       | `gemini-embedding-001`       | `EMBEDDING_BACKEND=gemini`                           |
 | Reranking                                       | `Llama-3.2-3B-Instruct` (off by default) | `openai/gpt-oss-20b` on Groq | `LOCAL_LLM_ENABLED=true`, `LLM_RANKING_BACKEND=groq` |
 
-- **Calibration.** Gemini scores run higher than MiniLM's, so each A9 cutoff was translated to the Gemini cutoff with the same recall or false-positive rate ([`calibrate_embeddings`](marketplace/management/commands/calibrate_embeddings.py), [results](docs/search-calibration/gemini_calibration.json)).
-- **Reranker choice.** On the 17 A9 cases, `gpt-oss-20b` cut irrelevant results from 13 to 3 (precision 0.76 to 0.93) at a small nDCG cost, in about 0.34 s per search ([`compare_ranking_backends`](marketplace/management/commands/compare_ranking_backends.py), [results](docs/search-calibration/ranking_comparison.json)). Rate limits and timeouts fall back to the embedding results.
+- **Calibration.** Gemini scores run higher than MiniLM's, so each A9 cutoff was translated to the Gemini cutoff with the same recall or false-positive rate ([`calibrate_embeddings`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/marketplace/management/commands/calibrate_embeddings.py), [results](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/search-calibration/gemini_calibration.json)).
+- **Reranker choice.** On the 17 A9 cases, `gpt-oss-20b` cut irrelevant results from 13 to 3 (precision 0.76 to 0.93) at a small nDCG cost, in about 0.34 s per search ([`compare_ranking_backends`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/marketplace/management/commands/compare_ranking_backends.py), [results](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/search-calibration/ranking_comparison.json)). Rate limits and timeouts fall back to the embedding results.
 - **Analytics (A10).** Every search is logged as an [`AISearchLog`](marketplace/models.py) row with stage timing, token counts, and error codes. The staff-only dashboard at `/analytics/ai-search/` answers nine performance, user-behavior, and cost questions ([`ai_analytics.py`](marketplace/ai_analytics.py)).
 
 Production `.env` additions (keys are never committed): `EMBEDDING_BACKEND=gemini`, `LOCAL_LLM_ENABLED=true`, `LLM_RANKING_BACKEND=groq`, `GROQ_API_KEY`, `GEMINI_API_KEY`. After deploying, run `migrate`, `collectstatic`, `ensure_reviewer_account` (prompts for the password), and optionally `seed_ai_search_logs --replace` for simulated history.
@@ -187,9 +187,9 @@ Production `.env` additions (keys are never committed): `EMBEDDING_BACKEND=gemin
 
 The following A9 measurements and failure analysis describe the earlier 40-candidate lexical search implementation. They are retained as a historical baseline; the current MiniLM retrieval and Llama reranking path has not yet been measured with local model weights. See [current search optimization and evaluation](docs/search-optimization.md).
 
-Part 3 evaluates the two features that run on local models: natural-language listing search (`meta-llama/Llama-3.2-3B-Instruct`) and pricing type suggestions (`sentence-transformers/all-MiniLM-L6-v2`). The [`evaluate_ai`](marketplace/management/commands/evaluate_ai.py) management command runs every case through application code, not a notebook. Search cases call `browse_context`, the same function the home and browse pages render, so candidate selection, Llama ranking, the relevance gate, the database recheck, and the random fallback all apply. Pricing cases call `suggest_types` and `recommend` in the same way as the seller endpoint. Raw results are in [`docs/A9-part3/`](docs/A9-part3/).
+Part 3 evaluates the two features that run on local models: natural-language listing search (`meta-llama/Llama-3.2-3B-Instruct`) and pricing type suggestions (`sentence-transformers/all-MiniLM-L6-v2`). The [`evaluate_ai`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/marketplace/management/commands/evaluate_ai.py) management command runs every case through application code, not a notebook. Search cases call `browse_context`, the same function the home and browse pages render, so candidate selection, Llama ranking, the relevance gate, the database recheck, and the random fallback all apply. Pricing cases call `suggest_types` and `recommend` in the same way as the seller endpoint. Raw results are in [`docs/A9-part3/`](https://github.com/AnniecTW/6-moveon/tree/evaluation-tools/docs/A9-part3).
 
-**Setup.** The command seeds the 40-listing A6 catalogue ([`marketplace/fixtures/listings.json`](marketplace/fixtures/listings.json)) into a throwaway database with the original IDs, so the A6 gold labels ([`llm-test/gold_labels.json`](llm-test/gold_labels.json)) still apply. Search quality uses the A6 metrics: nDCG@5 with gain 2 for relevant listings and 1 for acceptable ones, and Recall@5 of relevant listings. A fallback result counts as 0, because random listings are not AI recommendations. Latency is wall time for the whole Django request on an Apple M4 laptop (16 GB, MPS, bfloat16), with the model already loaded. All runs use greedy decoding.
+**Setup.** The command seeds the 40-listing A6 catalogue ([`marketplace/fixtures/listings.json`](marketplace/fixtures/listings.json)) into a throwaway database with the original IDs, so the A6 gold labels ([`llm-test/gold_labels.json`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/llm-test/gold_labels.json)) still apply. Search quality uses the A6 metrics: nDCG@5 with gain 2 for relevant listings and 1 for acceptable ones, and Recall@5 of relevant listings. A fallback result counts as 0, because random listings are not AI recommendations. Latency is wall time for the whole Django request on an Apple M4 laptop (16 GB, MPS, bfloat16), with the model already loaded. All runs use greedy decoding.
 
 ### S3.1: Realistic App Inputs
 
@@ -229,7 +229,7 @@ Part 3 evaluates the two features that run on local models: natural-language lis
 | S9   | Only sofas ≤ $60 (Compact Loveseat; Blue Sofa is $65)   | Compact Loveseat, Throw Pillow, Desk Lamp, Rustic Wood Coffee Table, Linen Curtain Panels | The price filter worked (Blue Sofa excluded). The top result is right, but four weak items passed the gate (see F3).    | 7.0 s   |
 | S10  | No AI matches; labelled fallback                        | Model `{"ids":[]}` → labelled random fallback                                             | Correct, graceful behavior.                                                                                             | 6.9 s   |
 
-**Summary (8 A6 gold queries).** The mean user-visible nDCG@5 is 0.454 and mean Recall@5 is 0.36. The model's own ranking before the gate scores 0.592 nDCG@5, compared with 0.483 for the same model in A6. The app payload adds item-type labels such as "Furniture / Sofa", and it uses the revised prompt. Two of the ten searches fell back: S10 by design and S6 because of a model miss. JSON output was valid in 10 of 10 cases after the improvement. The median request latency is 8.0 s. Loading the model takes about 10–18 s from the local cache and 246 s on the very first run, which includes the 6 GB download. A repeat run produced identical results ([`results_after_repeat.json`](docs/A9-part3/results_after_repeat.json)).
+**Summary (8 A6 gold queries).** The mean user-visible nDCG@5 is 0.454 and mean Recall@5 is 0.36. The model's own ranking before the gate scores 0.592 nDCG@5, compared with 0.483 for the same model in A6. The app payload adds item-type labels such as "Furniture / Sofa", and it uses the revised prompt. Two of the ten searches fell back: S10 by design and S6 because of a model miss. JSON output was valid in 10 of 10 cases after the improvement. The median request latency is 8.0 s. Loading the model takes about 10–18 s from the local cache and 246 s on the very first run, which includes the 6 GB download. A repeat run produced identical results ([`results_after_repeat.json`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_after_repeat.json)).
 
 Latency is the main weakness for a web request. The M4 needs about 8 s per search, compared with A6's 3.33 s median on a T4 GPU, because the prompt carries about 2,900 tokens for 40 listings. The `max_time=30` cap and the fallback keep the page from hanging.
 
@@ -258,7 +258,7 @@ The first pricing call after startup takes 2.9 s while the encoder and the type-
 
 ### S3.4: Improvement
 
-We made two targeted changes and measured each with the same ten cases ([before](docs/A9-part3/results_before.json) → [prompt fix](docs/A9-part3/results_after_prompt.json) → [prompt + gate fix](docs/A9-part3/results_after.json)).
+We made two targeted changes and measured each with the same ten cases ([before](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_before.json) → [prompt fix](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_after_prompt.json) → [prompt + gate fix](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_after.json)).
 
 1. **Prompt (fixes F2).** In `_build_messages`, the example `{"ids":[19,13]}` was replaced with a description of the schema that contains no concrete IDs: "an ids array whose items are the integer id values of the selected candidate_listings".
 2. **Relevance gate (fixes F1).** `_gate_ranked_ids` now keeps a model pick when it matches _at least one_ query concept, instead of all of them. `_tokens` folds simple plurals ("decoratives" → "decorative"), and filler words ("something", "stuff", "up", "make" …) were added to the stop-word list. Unrelated picks are still rejected, as the existing "bathroom cleaning" tests require. A new regression test, `test_relevance_gate_keeps_match_when_query_has_extra_words`, fails on the old code and passes on the new code.
@@ -278,14 +278,22 @@ We made two targeted changes and measured each with the same ten cases ([before]
 
 ### Reproducing the Evaluation
 
+Run these commands from the [`evaluation-tools`](https://github.com/AnniecTW/6-moveon/tree/evaluation-tools) tag, using the Python environment from the [README](README.md). From the project folder, open the tag in a separate folder and copy your `.env` into it:
+
 ```bash
+git fetch origin --tags
+git worktree add ../moveon-evaluation evaluation-tools
+cp .env ../moveon-evaluation/.env
+cd ../moveon-evaluation
+
+export EMBEDDING_BACKEND=local LLM_RANKING_BACKEND=local
 export DATABASE_PATH=data/eval.sqlite3   # throwaway database; data/ is gitignored
 python manage.py migrate
 python manage.py sync_pricing_taxonomy
-python manage.py evaluate_ai --seed --label after   # --seed only on the first run
+python manage.py evaluate_ai --seed --label rerun   # --seed only on the first run
 ```
 
-The command needs `HF_TOKEN` in `.env` for the gated Llama model. Each run writes `docs/A9-part3/results_<label>.json` with the raw model output, the IDs shown, the metrics, and the timings for every case.
+The command needs `HF_TOKEN` in `.env` for the gated Llama model. Each run writes `docs/A9-part3/results_<label>.json` with the raw model output, the IDs shown, the metrics, and the timings for every case. This tag uses the newer search code, so it won't reproduce the A9 search scores above.
 
 [search-entry]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/browse.py#L149
 [bundle-generation]: bundles/services.py

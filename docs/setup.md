@@ -1,25 +1,24 @@
-# Week 5: Setup and Database Operations
+# Setup and Database Operations
 
-This guide covers A5 Part 1 and Part 2. The [README](../../README.md) provides the
-quick start; the [key change log](weekly_progress_updates/wk5_A5_phase1&phase2.md)
-records implementation decisions. Commands below are manual instructions, not
+The [README](../README.md) provides the quick start; the
+[authentication history](authentication-history.md) records implementation decisions. Commands below are manual instructions, not
 startup automation or evidence that production has passed acceptance.
 
 ## Working directory and Python
 
 Run commands from the repository root, which contains `manage.py`, using the
-Python 3.12 environment with `requirements.txt` installed. For this Windows
-checkout, use PowerShell:
+Python 3.12 environment with `requirements.txt` installed. Replace the example
+path with your own. On Windows, use PowerShell:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\10675\OneDrive\Desktop\uiuc\26fall\ASG\INFO490\info490-moveon'
+Set-Location -LiteralPath 'C:\path\to\6-moveon'
 .\.venv\Scripts\Activate.ps1
 ```
 
-For macOS/Linux, replace the checkout path and use Bash:
+On macOS/Linux, use Bash:
 
 ```bash
-cd /path/to/info490-moveon
+cd /path/to/6-moveon
 source .venv/bin/activate
 ```
 
@@ -436,9 +435,3 @@ python manage.py check --deploy --settings=moveon.settings.production
 Local startup, mock activity and recorded tests do not prove deployed OAuth,
 SMTP delivery, access rules or PNG behavior. Record actual production checks
 separately using real production accounts.
-
-The [existing local manual checklist](../A5_MANUAL_CHECKLIST_ZH.md) is present in
-the maintained workspace but deliberately ignored by Git; this link is for local
-use and the file is not included in fresh clones/GitHub. If absent in your checkout,
-there is no bundled manual checklist. Its recorded paths and Git examples are
-workspace history; use this guide for current setup instructions.

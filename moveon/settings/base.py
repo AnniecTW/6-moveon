@@ -205,7 +205,6 @@ STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
 
 # The browse page uses authored CSS and browser ES modules, with no build step.
-# The older Tailwind source/output remain available but are not loaded by it.
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "data" / "media"

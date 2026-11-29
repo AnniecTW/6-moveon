@@ -54,10 +54,7 @@ The reference has two additional dependencies:
 | django-cors-headers==4.9.0 | Cross-origin browser access to Django | No. This design serves pages and requests from one origin. Add only for an intentionally separate frontend origin. |
 
 The root `requirements.txt` contains the web application's runtime dependencies.
-`requirements-notebook.txt` adds the data-analysis and Jupyter packages used by
-the public API demo notebook, without requiring them on the production web app.
-The old Tailwind package.json, input.css, and generated app.css are retained
-for reference; the new page does not load them. TypeScript is optional if browser
+TypeScript is optional if browser
 logic grows; its source would belong in frontend/src and compiled output in static/js.
 Do not maintain duplicate handwritten JavaScript and TypeScript implementations.
 

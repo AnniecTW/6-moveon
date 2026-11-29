@@ -1,8 +1,8 @@
-# Week 5: A5 Part 1 & Part 2 key changes
+# Authentication and Access History (A5)
 
 This log records implementation changes and their reasons. Environment setup,
 mock preview, database backup/recovery and optional checks are documented in the
-[Week 5 setup guide](../week5_setup.md).
+[setup guide](setup.md).
 
 ## 2026-10-08: Shared accounts and email verification
 
@@ -151,6 +151,8 @@ mock preview, database backup/recovery and optional checks are documented in the
   protected Messages URL keeps the listing in `next` while login and campus
   verification are completed, so visitors can continue to the intended item
   conversation without granting anonymous messaging access.
+  **Later change (2026-10-10, `259bad6`):** Message Seller is now shown only to
+  users with campus access, and not on their own listings.
 
 - Added one shared notification partial to consume Django messages on every
   full marketplace page, including account dialogs. Login feedback no longer

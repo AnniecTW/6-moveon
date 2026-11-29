@@ -35,7 +35,8 @@ FILTER_LABELS = {
     "fulfillment": "Fulfillment", "min_price": "Min price", "max_price": "Max price",
     "bundle": "Bundle eligible",
 }
-# A7 daily cost ranges (docs/A7-part1/system_design.md section 2.5) at 5 requests/DAU/day.
+# A7 daily cost ranges at 5 requests/DAU/day, from section 2.5 of
+# docs/A7-part1/system_design.md in the coursework-final tag.
 A7_REQUESTS_PER_DAU = 5
 A7_DAILY_COST = [
     # DAU, AWS self-host low/high, HF API low/high (USD per day)

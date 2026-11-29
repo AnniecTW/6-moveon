@@ -30,13 +30,13 @@ no Llama check before display.
 ## Evidence and current limits
 
 The saved A9 baseline in
-[`results_after_repeat.json`](A9-part3/results_after_repeat.json) measured the
+[`results_after_repeat.json`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_after_repeat.json) measured the
 earlier lexical pipeline on an Apple M4 with 40 listings: 0.454 mean nDCG@5,
 0.360 mean Recall@5 over eight gold queries, two fallbacks over ten queries,
 7.97 s median generation, and 7.98 s median request time. The original
 Windows CPU report was over seven minutes for some requests; it was not
 instrumented here and is not a directly comparable benchmark. The older
-[`results_before.json`](A9-part3/results_before.json) captures the stricter
+[`results_before.json`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/A9-part3/results_before.json) captures the stricter
 lexical gate, where all ten queries fell back. These reports diagnose the
 gate and fallback behavior, but they do not establish improvement for this
 implementation.
@@ -61,7 +61,9 @@ model loading can still be slow.
 
 ## Reproduce the evaluation
 
-Use a separate empty database and a machine with both model weights available:
+Run this from the [`evaluation-tools`](https://github.com/AnniecTW/6-moveon/tree/evaluation-tools) tag
+(see [setup](../README_AI.md#reproducing-the-evaluation)). Use a separate empty
+database and a machine with both model weights available:
 
 ```powershell
 $env:DATABASE_PATH = 'data/eval-search.sqlite3'

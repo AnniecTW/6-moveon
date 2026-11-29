@@ -115,6 +115,8 @@ interval. Regression is implemented for analysis but is not used for live guides
   already includes any approved move-out markdown.
 - Apply migrations through `marketplace.0022_listing_bundle_discount_cap`
   and `bundles.0005_bundleitem_discount_calculation` before using these flows.
+- After migrations in each deployment, run `python manage.py sync_pricing_taxonomy`.
+  It is safe to run again.
 
 ## Local pricing walkthrough
 
@@ -137,7 +139,7 @@ local completed sales. Bundle proposal amounts and deadline curve parameters
 are product rules; neither has measured conversion uplift. The bundle flow has
 no cross-seller target discount or LP allocation: the total is exactly the sum
 of independently bounded per-item proposals, so no allocation is needed.
-- See [implementation notes](implementation_notes.md) for algorithms, files,
-  migrations, reproducibility, and test limits; see the
-  [regression diagnostics](validation/regression_diagnostics.md) for the
-  historical model comparison.
+
+The `coursework-final` tag keeps the [implementation notes](https://github.com/AnniecTW/6-moveon/blob/coursework-final/docs/pricing/implementation_notes.md),
+[regression diagnostics](https://github.com/AnniecTW/6-moveon/blob/coursework-final/docs/pricing/validation/regression_diagnostics.md)
+and [original pricing research](https://github.com/AnniecTW/6-moveon/tree/coursework-final/experiments/merrec-pricing).

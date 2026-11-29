@@ -56,8 +56,8 @@ def suggestion_source():
 def type_documents(records: list[Observation], types):
     """Return ``(kind, group, examples)`` rows and the text embedded for each.
 
-    Only types with historical observations are eligible. Shared with
-    ``calibrate_embeddings`` so calibration embeds exactly what sellers match.
+    Only types with historical observations are eligible. ``calibrate_embeddings``
+    in the evaluation-tools tag uses this function too.
     """
     groups = defaultdict(list)
     for record in records:
