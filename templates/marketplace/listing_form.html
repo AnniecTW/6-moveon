@@ -48,20 +48,16 @@
           </button>
           <div class="photo-grid" data-photo-grid hidden aria-label="Listing photos"></div>
         </div>
-        <div class="photo-url-field">
-          <label for="photo-url-input">Or paste a hosted photo URL</label>
-          <div class="photo-url-entry">
-            <input id="photo-url-input" type="url" placeholder="https://example.com/photo.jpg" autocomplete="url">
-            <button class="button photo-url-add" type="button" data-photo-url-add>Add</button>
-          </div>
+        <div class="photo-analysis-field">
           <button class="button photo-analysis-button" type="button" data-analyze-photos data-analyze-url="{% url 'listing_image_analyze' %}">Fill details from photos</button>
-          <small class="photo-analysis-hint">Analysis uses the first 3 photos shown above. Photos added by URL cannot be analyzed yet. You can analyze up to 5 times every 10 minutes.</small>
+          <small class="photo-analysis-hint">Analysis uses the first 3 photos shown above. You can analyze up to 5 times every 10 minutes.</small>
         </div>
         <p class="photo-live-message" data-photo-message aria-live="polite"></p>
-        <p class="photo-live-message photo-analysis-message" data-analysis-message aria-live="polite">Photos are analyzed automatically after upload. You can also use the button to retry.</p>
+        <p class="photo-live-message photo-analysis-message" data-analysis-message aria-live="polite">Add photos, then use the button to fill in the title, description, condition and category.</p>
         {% for error in form.image_ids.errors %}<p class="field-error photo-error" role="alert">{{ error }}</p>{% endfor %}
       </section>
 
+      <div class="form-column">
       <section class="form-panel title-panel" aria-labelledby="title-heading">
         <h2 id="title-heading">Title{% if form.title.field.required %}<sup class="required-mark" aria-label="required">*</sup>{% endif %}</h2>
         {{ form.title }}
@@ -84,13 +80,12 @@
               <span class="ai-sparkle" aria-hidden="true">✦</span>
               <span class="sr-only">Observed-price recommendation</span>
               <span class="ai-label-full" aria-hidden="true">Observed-price recommendation</span>
-              <span class="ai-label-medium" aria-hidden="true">Price guide</span>
               <strong data-price-range></strong>
               <span class="ai-use-pill"><span data-ai-use>Use</span></span>
             </button>
           </div>
         </div>
-          <p class="price-hint" data-price-explanation data-pricing-url="{% url 'listing-initial-price' %}" data-listing-id="{{ form.instance.pk|default:'' }}" aria-live="polite">Choose an item type for a price guide. Adding a condition can refine it.</p>
+          <p class="price-hint" data-price-explanation data-pricing-url="{% url 'listing-initial-price' %}" data-listing-id="{{ form.instance.pk|default:'' }}" aria-live="polite">Select a category and item type to see a suggested price.</p>
           <div class="price-sparse-warning" data-price-warning role="status" hidden>
             <span aria-hidden="true">⚠</span><span data-price-warning-text></span>
           </div>
@@ -107,6 +102,9 @@
         {% for error in form.condition.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
       </section>
 
+      </div>
+
+      <div class="form-column">
       <section class="form-panel category-panel" aria-labelledby="category-heading">
         <h2 id="category-heading">Category<sup class="required-mark" aria-label="required">*</sup></h2>
         <div class="select-wrap">
@@ -151,8 +149,10 @@
         </div>
       </section>
 
+      </div>
+
       <section class="form-panel description-panel" aria-labelledby="description-heading">
-        <h2 id="description-heading">Description{% if form.description.field.required %}<sup class="required-mark" aria-label="required">*</sup>{% else %} <small>(Optional)</small>{% endif %} <small class="ai-label"><span class="ai-sparkle" aria-hidden="true">✦</span> Auto-generated</small> <button class="info-button" type="button" aria-label="About auto-generated descriptions">i</button></h2>
+        <h2 id="description-heading">Description{% if form.description.field.required %}<sup class="required-mark" aria-label="required">*</sup>{% else %} <small>(Optional)</small>{% endif %} <small class="ai-label"><span class="ai-sparkle" aria-hidden="true">✦</span> Auto-generated</small></h2>
         {{ form.description }}
         {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
         <div class="description-prompts" aria-label="Description prompts">
@@ -174,6 +174,7 @@
               <span aria-hidden="true">$</span>
               {{ form.minimum_price }}
             </div>
+            <p class="moveout-price-hint">Your minimum price stays private. Buyers never see it.</p>
             {% for error in form.minimum_price.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
           </div>
           <div class="field-group">
@@ -181,11 +182,9 @@
             <div class="date-field">
               <button class="calendar-icon" type="button" data-open-date-picker aria-label="Open date picker">▣</button>
               {{ form.move_out_date }}
-              <span class="date-placeholder" data-date-placeholder>Select date</span>
             </div>
             {% for error in form.move_out_date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
           </div>
-          <p class="moveout-price-hint">Your minimum price stays private. Buyers never see it.</p>
           <div class="field-group moveout-extra">
             <label for="{{ form.urgent_minimum_price.id_for_label }}">Urgent Minimum</label>
             <div class="currency-field"><span aria-hidden="true">$</span>{{ form.urgent_minimum_price }}</div>
@@ -217,7 +216,7 @@
         <div class="field-group">
           <label for="{{ form.bundle_discount_cap.id_for_label }}">Maximum bundle discount per item (optional)</label>
           <div class="currency-field"><span aria-hidden="true">$</span>{{ form.bundle_discount_cap }}</div>
-          <small>Requires bundle participation and a normal minimum price. Leave blank for no automatic bundle discount. You still approve each buyer request.</small>
+          <p class="moveout-price-hint">Requires bundle participation and a normal minimum price. Leave blank for no automatic bundle discount. You still approve each buyer request.</p>
           {% for error in form.bundle_discount_cap.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
         </div>
         <label class="consent-choice">
@@ -228,7 +227,7 @@
               <circle cx="8" cy="16" r="1" />
             </svg>
           </span>
-          <span><strong>Sell no matter what</strong><small>Suggest earlier markdowns toward your urgent minimum. Each price below your normal minimum needs approval. <button class="info-button" type="button" aria-label="About sell no matter what">i</button></small></span>
+          <span><strong>Sell no matter what</strong><small>Suggest earlier markdowns toward your urgent minimum. Each price below your normal minimum needs approval.</small></span>
           <span class="consent-check" aria-hidden="true">✓</span>
         </label>
       </section>
@@ -246,9 +245,9 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'marketplace/listing_photos.js' %}?v=3"></script>
-<script src="{% static 'js/marketplace/initial-price.js' %}" defer></script>
-<script src="{% static 'js/marketplace/type-suggestions.js' %}" defer></script>
+<script src="{% static 'marketplace/listing_photos.js' %}?v=5"></script>
+<script src="{% static 'js/marketplace/initial-price.js' %}?v=2" defer></script>
+<script src="{% static 'js/marketplace/type-suggestions.js' %}?v=3" defer></script>
 <script>
   const listingPriceField = document.getElementById("id_listing_price");
   const deadlineBaseField = document.getElementById("id_deadline_base_price");
@@ -270,7 +269,25 @@
     analysisMessage.classList.toggle("is-error", isError);
   };
   let isAnalyzingPhotos = false;
-  const analyzePhotos = async (automatic = false) => {
+  const photoIds = () => document.getElementById("id_image_ids")?.value.split(",").filter(Boolean) || [];
+  // Analysis runs only when the seller clicks the button.
+  let shownPhotoIds = null;
+  const updateAnalyzeButton = () => {
+    if (!analyzeButton) return;
+    const uploading = window.listingPhotos?.isUploading() || false;
+    const ready = photoIds().length > 0 && !uploading;
+    analyzeButton.disabled = isAnalyzingPhotos || !ready;
+    analyzeButton.classList.toggle("is-ready", ready && !isAnalyzingPhotos);
+    const currentIds = photoIds().join(",");
+    if (isAnalyzingPhotos || currentIds === shownPhotoIds) return;
+    // The photos changed, so replace any earlier result with the next step.
+    if (uploading) return;
+    shownPhotoIds = currentIds;
+    setAnalysisMessage(ready ?
+      "Ready to fill in the title, description, condition and category from your photos." :
+      "Add photos, then use the button to fill in the title, description, condition and category.");
+  };
+  const analyzePhotos = async () => {
     if (isAnalyzingPhotos) return;
     const imageIds = document.getElementById("id_image_ids")?.value.split(",").filter(Boolean) || [];
     if (window.listingPhotos?.isUploading()) {
@@ -292,7 +309,7 @@
       return Boolean(document.getElementById(id)?.value.trim());
     }).length;
     const overwriteExisting = existingFieldCount === fieldsToAnalyze.length;
-    if (overwriteExisting && !window.confirm("All suggested fields already contain information. If you continue, AI suggestions may replace your existing title, description, condition, and category. Continue?")) {
+    if (overwriteExisting && !window.confirm("All suggested fields already contain information. If you continue, AI suggestions may replace your existing title, description, condition, category, and item type. Continue?")) {
       setAnalysisMessage("Analysis canceled. Your existing details were kept.");
       return;
     }
@@ -303,7 +320,8 @@
       analyzeButton.disabled = true;
       analyzeButton.setAttribute("aria-busy", "true");
     }
-    setAnalysisMessage(automatic ? "Photos uploaded. Analyzing them now…" : "Analyzing your photos…");
+    updateAnalyzeButton();
+    setAnalysisMessage("Analyzing your photos…");
     try {
       const response = await fetch(analyzeButton.dataset.analyzeUrl, {
         method: "POST",
@@ -318,43 +336,70 @@
         setAnalysisMessage("Your photos changed while analysis was running. The suggestions were not applied; analyze the current photos again.", true);
         return;
       }
-      const fields = fieldsToAnalyze.map(([id, key]) => [id, result[key === "category" ? "item_type_id" : key]]);
       let filledCount = 0;
       let replacedCount = 0;
-      fields.forEach(([id, value]) => {
-        const field = document.getElementById(id);
-        if (!field || value === null || value === undefined || String(value) === "") return;
-        const hadValue = Boolean(field.value.trim());
-        if (hadValue && !overwriteExisting) return;
-        if (field.value === String(value)) return;
+      const setField = (field, value, hadValue = Boolean(field?.value.trim())) => {
+        if (!field || field.value === String(value)) return;
         field.value = value;
         field.dispatchEvent(new Event("input", { bubbles: true }));
         field.dispatchEvent(new Event("change", { bubbles: true }));
         if (hadValue) replacedCount += 1;
         else filledCount += 1;
+      };
+      fieldsToAnalyze.forEach(([id, key]) => {
+        if (key === "category") return;
+        const field = document.getElementById(id);
+        const value = result[key];
+        if (!field || value === null || value === undefined || String(value) === "") return;
+        if (field.value.trim() && !overwriteExisting) return;
+        setField(field, value);
       });
+      // Category and item type are filled as a pair so they always match.
+      const categoryField = document.getElementById("id_category");
+      const itemTypeField = document.getElementById("id_item_type");
+      const suggestedType = Array.from(itemTypeField?.options || []).find((option) => {
+        return option.value && option.value === String(result.item_type_id ?? "");
+      });
+      const suggestedCategory = suggestedType?.dataset.categoryId || "";
+      let pairNote = "";
+      if (categoryField && itemTypeField) {
+        if (!suggestedType) {
+          if (!itemTypeField.value) pairNote = " Choose a category and item type.";
+        } else if (overwriteExisting || (!categoryField.value && !itemTypeField.value)) {
+          // Changing the category can clear the old item type, so note it first.
+          const hadType = Boolean(itemTypeField.value);
+          setField(categoryField, suggestedCategory);
+          setField(itemTypeField, suggestedType.value, hadType);
+        } else if (itemTypeField.value) {
+          if (!categoryField.value) setField(categoryField, itemTypeField.selectedOptions[0]?.dataset.categoryId || "");
+        } else if (categoryField.value === suggestedCategory) {
+          setField(itemTypeField, suggestedType.value);
+        } else {
+          pairNote = ` The photos look like ${suggestedType.textContent.trim()}, which is in a different category. Choose an item type that fits your category, or change the category.`;
+        }
+      }
       if (replacedCount) {
-        setAnalysisMessage(`Analysis complete. AI suggestions replaced existing information in ${replacedCount} field${replacedCount === 1 ? "" : "s"}. Review the changes and add a price or any missing details.`);
+        setAnalysisMessage(`Analysis complete. AI suggestions replaced existing information in ${replacedCount} field${replacedCount === 1 ? "" : "s"}. Review the changes and add a price or any missing details.${pairNote}`);
       } else if (filledCount) {
-        setAnalysisMessage("Analysis complete. Suggestions were added to empty fields. Review them and add a price and any missing details.");
+        setAnalysisMessage(`Analysis complete. Suggestions were added to empty fields. Review them and add a price and any missing details.${pairNote}`);
       } else {
-        setAnalysisMessage("Analysis complete. No new suggestions were available; your existing details were kept.");
+        setAnalysisMessage(`Analysis complete. No new suggestions were available; your existing details were kept.${pairNote}`);
       }
     } catch (error) {
       setAnalysisMessage(`${error.message || "Photo analysis ran into a problem."} You can still complete the listing manually.`, true);
     } finally {
       isAnalyzingPhotos = false;
-      if (analyzeButton) {
-        analyzeButton.disabled = false;
-        analyzeButton.removeAttribute("aria-busy");
-      }
+      analyzeButton?.removeAttribute("aria-busy");
+      // Keep the result message until the photos change again.
+      shownPhotoIds = photoIds().join(",");
+      updateAnalyzeButton();
     }
   };
   analyzeButton?.addEventListener("click", () => analyzePhotos());
-  window.listingPhotos?.onUploadComplete?.(() => analyzePhotos(true));
+  window.listingPhotos?.onUploadingChange?.(updateAnalyzeButton);
+  updateAnalyzeButton();
   document.querySelectorAll("[data-range-target]").forEach((range) => {
     range.addEventListener("click", (event) => {
-      if (event.target.closest(".info-button")) return;
       const target = document.getElementById(range.dataset.rangeTarget);
       if (!target) return;
       target.value = range.dataset.rangeMidpoint;
@@ -374,10 +419,6 @@
     });
   });
 
-  document.querySelectorAll(".ai-suggestion > .info-button, .ai-benchmark > .info-button").forEach((button) => {
-    button.addEventListener("click", (event) => event.stopPropagation());
-  });
-
   document.querySelectorAll("[data-description-prompt]").forEach((prompt) => {
     prompt.addEventListener("click", () => {
       const field = document.getElementById("id_description");
@@ -392,21 +433,11 @@
   });
 
   const dateField = document.getElementById("id_move_out_date");
-  const datePlaceholder = document.querySelector("[data-date-placeholder]");
   const datePickerButton = document.querySelector("[data-open-date-picker]");
-  const updateDatePlaceholder = () => {
-    datePlaceholder?.classList.toggle("is-hidden", Boolean(dateField?.value));
-    dateField?.closest(".date-field")?.classList.toggle("has-value", Boolean(dateField?.value));
-  };
   datePickerButton?.addEventListener("click", () => {
     dateField?.focus();
     if (typeof dateField?.showPicker === "function") dateField.showPicker();
   });
-  dateField?.addEventListener("focus", () => dateField.closest(".date-field")?.classList.add("is-focused"));
-  dateField?.addEventListener("blur", () => dateField.closest(".date-field")?.classList.remove("is-focused"));
-  dateField?.addEventListener("input", updateDatePlaceholder);
-  dateField?.addEventListener("change", updateDatePlaceholder);
-  updateDatePlaceholder();
 
   document.querySelectorAll("[data-character-count]").forEach((counter) => {
     const field = document.getElementById(`id_${counter.dataset.characterCount}`);

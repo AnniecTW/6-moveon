@@ -14,8 +14,6 @@
   const emptyPrompt = document.querySelector("[data-photo-prompt]");
   const emptySubtext = document.querySelector("[data-photo-subtext]");
   const idsInput = document.getElementById("id_image_ids");
-  const urlInput = document.getElementById("photo-url-input");
-  const urlAddButton = document.querySelector("[data-photo-url-add]");
   const counter = document.querySelector("[data-photo-count]");
   const message = document.querySelector("[data-photo-message]");
   const uploadUrl = surface?.dataset.uploadUrl;
@@ -26,20 +24,12 @@
   let activeUploads = 0;
   const uploadQueue = [];
   const uploadingListeners = new Set();
-  const uploadCompleteListeners = new Set();
-  let pendingUploadCycle = false;
 
   const csrfToken = () => form.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
   const isUploading = () => activeUploads > 0 || uploadQueue.length > 0;
 
   function notifyUploading() {
     uploadingListeners.forEach((listener) => listener(isUploading()));
-  }
-
-  function notifyUploadComplete() {
-    if (isUploading() || !pendingUploadCycle) return;
-    pendingUploadCycle = false;
-    uploadCompleteListeners.forEach((listener) => listener());
   }
 
   function announce(text, isError = false) {
@@ -239,8 +229,7 @@
 
   async function sendUpload(photo) {
     const body = new FormData();
-    if (photo.file) body.append("file", photo.file);
-    else body.append("url", photo.sourceUrl);
+    body.append("file", photo.file);
     const response = await fetch(uploadUrl, {
       method: "POST",
       credentials: "same-origin",
@@ -282,14 +271,12 @@
           activeUploads -= 1;
           persistAndRender();
           pumpQueue();
-          notifyUploadComplete();
         });
     }
     notifyUploading();
   }
 
   function enqueue(photo) {
-    pendingUploadCycle = true;
     photo.status = "uploading";
     photo.error = "";
     uploadQueue.push(photo);
@@ -323,32 +310,6 @@
     persistAndRender();
   }
 
-  function isHttpUrl(value) {
-    try {
-      return ["http:", "https:"].includes(new URL(value).protocol);
-    } catch (_error) {
-      return false;
-    }
-  }
-
-  function addUrl(value) {
-    const url = value.trim();
-    if (!url) return;
-    if (!isHttpUrl(url)) {
-      announce("Enter a valid http or https photo URL.", true);
-      return;
-    }
-    if (photos.length >= MAX_PHOTOS) {
-      announce("You can add up to 8 photos.");
-      return;
-    }
-    const photo = { sourceUrl: url, url, status: "uploading", error: "" };
-    photos.push(photo);
-    urlInput.value = "";
-    announce("");
-    enqueue(photo);
-  }
-
   function retryPhoto(photo) {
     if (!photos.includes(photo)) return;
     enqueue(photo);
@@ -358,12 +319,6 @@
   fileInput.addEventListener("change", () => {
     addFiles(fileInput.files);
     fileInput.value = "";
-  });
-  urlAddButton?.addEventListener("click", () => addUrl(urlInput.value));
-  urlInput?.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    addUrl(urlInput.value);
   });
 
   surface.addEventListener("dragenter", (event) => {
@@ -378,7 +333,7 @@
   surface.addEventListener("dragover", (event) => {
     const types = Array.from(event.dataTransfer.types);
     if (types.includes(DRAG_TYPE)) return;
-    if (types.includes("Files") || types.includes("text/uri-list") || types.includes("text/plain")) {
+    if (types.includes("Files")) {
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
       surface.classList.add("is-dragging");
@@ -404,10 +359,7 @@
       addFiles(event.dataTransfer.files);
       return;
     }
-    const raw = event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain");
-    const url = raw.split(/\r?\n/).map((line) => line.trim()).find((line) => line && !line.startsWith("#") && isHttpUrl(line));
-    if (url) addUrl(url);
-    else if (raw) announce("Drop an image file or an http(s) image URL.", true);
+    announce("Drop an image file from your device.", true);
   });
   window.addEventListener("dragover", (event) => event.preventDefault());
   window.addEventListener("drop", (event) => event.preventDefault());
@@ -439,9 +391,6 @@
     onUploadingChange(listener) {
       uploadingListeners.add(listener);
       listener(isUploading());
-    },
-    onUploadComplete(listener) {
-      uploadCompleteListeners.add(listener);
     },
   };
 })();

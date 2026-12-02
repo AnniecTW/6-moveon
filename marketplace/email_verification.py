@@ -1,4 +1,5 @@
 import hmac
+import logging
 import secrets
 import uuid
 from datetime import timedelta
@@ -11,6 +12,8 @@ from django.utils.crypto import salted_hmac
 
 from .models import EmailVerification, User
 from .email_state import sync_campus_email
+
+logger = logging.getLogger(__name__)
 
 CODE_LIFETIME = timedelta(minutes=10)
 RESEND_COOLDOWN = timedelta(seconds=60)
@@ -53,8 +56,14 @@ def issue_code(user):
                 fail_silently=False,
             )
         except Exception as exc:
+            # Error text and tracebacks can include private details, so log only these.
+            logger.error(
+                "Verification email failed: %s (SMTP code: %s)",
+                type(exc).__name__, getattr(exc, "smtp_code", "none"),
+            )
             raise EmailDeliveryError("Email backend could not accept the message.") from exc
         if delivered != 1:
+            logger.error("Verification email failed: the backend did not accept it.")
             raise EmailDeliveryError("Email backend did not accept the message.")
         return True
 

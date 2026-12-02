@@ -165,7 +165,7 @@ Use an independent persistent database, preferably outside the Git checkout,
 for example `/home/<username>/moveon-data/production.sqlite3`. Replace placeholders
 with confirmed server paths. Configure production's private `SECRET_KEY`,
 `DATABASE_PATH`, `ALLOWED_HOSTS`, Google credentials and SMTP settings there.
-Register `https://moveonbochen.pythonanywhere.com/accounts/google/login/callback/`
+Register `https://moveonmarketplace.pythonanywhere.com/accounts/google/login/callback/`
 for the current production domain.
 
 The project's `manage.py` and `moveon/wsgi.py` default to development. The actual
@@ -178,7 +178,8 @@ For an existing production database, back it up before required migrations and
 preserve its account/business data. Only a genuinely new, empty production
 environment should initialize a new database. Never upload a local real-account,
 preview or historical A4 database over production. Never run `seed_a4_data`,
-`seed_demo_data` or `seed_a5_preview` against it. The account-specific command below
+`seed_demo_data` or `seed_a5_preview` against it. The only exception is a new,
+demo-only site, which may use `seed_demo_data`. The account-specific command below
 is a separate, deliberate operation. If production still uses the formerly tracked `data/db.sqlite3`,
 preserve it outside Git before a code update can remove that file; keep writes
 paused until any deliberate database-path switch is complete.
