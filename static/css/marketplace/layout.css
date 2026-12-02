@@ -208,7 +208,9 @@
   display: none;
 }
 .header-user { display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; font-size: 12px; }
-.header-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); }
+.header-user { border-radius: 50%; }
+.header-user:hover .header-avatar, .header-user:focus-visible .header-avatar { background: var(--border); }
+.header-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--soft); }
 .hero {
   display: grid;
   grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
@@ -327,10 +329,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 760px) {
-  .page {
-    width: calc(100% - 32px);
-  }
+/* Tablets and phones: logo, then actions, then search, each on its own row. */
+@media (max-width: 900px) {
   .header-inner {
     flex-wrap: wrap;
     gap: 12px;
@@ -343,7 +343,11 @@
     flex-basis: 100%;
     order: 3;
   }
-  .header-user > span:last-child { display: none; }
+}
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 32px);
+  }
   .hero {
     grid-template-columns: 1fr;
     padding-block: 32px;

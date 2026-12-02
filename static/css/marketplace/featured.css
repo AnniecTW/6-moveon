@@ -46,12 +46,18 @@ body {
   gap: 6px;
   flex-shrink: 0;
 }
+/* Icon buttons share the avatar's filled circle. */
 .header-actions .icon-button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
   border: 0;
-  background: transparent;
-}
-.header-actions .icon-button:hover {
+  border-radius: 50%;
   background: var(--soft);
+}
+.header-actions .icon-button:hover,
+.header-actions .icon-button:focus-visible {
+  background: var(--border);
 }
 .header-actions svg,
 .search svg {
@@ -67,6 +73,11 @@ body {
   white-space: nowrap;
   margin-right: 8px;
   padding-inline: 18px;
+}
+/* Sell Item and Bundle are the two labelled actions; the rest are icons. */
+.header-bundle-link {
+  white-space: nowrap;
+  margin-right: 8px;
 }
 .shopping-bag,
 .messages-link {
@@ -324,13 +335,25 @@ body {
     padding-inline: 12px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
+  /* Tablets and phones: the actions get their own row so they never push past the edge. */
   .header-actions {
-    margin-left: auto;
+    flex: 1 1 100%;
+    min-width: 0;
+    justify-content: flex-end;
   }
-  .header-actions .icon-button {
-    width: 34px;
+  .header-actions .button {
     min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .header-actions .icon-button,
+  .header-avatar {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
   }
   .sell-button {
     min-height: 36px;
@@ -338,7 +361,8 @@ body {
     margin-right: 0;
     font-size: 11px;
   }
-  .sell-button svg {
+  .sell-button svg,
+  .header-bundle-link svg {
     display: none;
   }
   .logo {

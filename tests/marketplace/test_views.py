@@ -87,10 +87,11 @@ class SellerListingsViewTests(TestCase):
 		self.assertEqual(reverse("buyer-pickups"), "/profile/pickups/")
 		self.assertEqual(self.client.get("/seller/insights/").status_code, 404)
 		self.client.force_login(self.user)
-		response = self.client.get(reverse("seller-listings"))
+		response = self.client.get(reverse("profile"))
 		self.assertContains(response, "Listing Summary")
-		self.assertContains(response, "Purchases")
-		self.assertContains(response, "Total Earned vs. Total Spent")
+		self.assertContains(response, "Buying")
+		self.assertContains(response, 'href="/charts/"')
+		self.assertContains(self.client.get(reverse("a4-charts")), "Total Earned vs. Total Spent")
 		self.assertNotContains(response, "Net balance")
 		self.assertNotContains(response, "Items without a move-out date")
 		self.assertNotContains(response, "Active bundles")
@@ -174,9 +175,10 @@ class SellerListingsViewTests(TestCase):
 			},
 		)
 		self.assertContains(response, "2 inquiries")
-		self.assertContains(response, "Total inquiries")
-		self.assertContains(response, "Top Listings by Inquiries")
-		self.assertContains(response, "Unanswered inquiries")
+		overview = self.client.get(reverse("profile"))
+		self.assertContains(overview, "Total inquiries")
+		self.assertContains(overview, "Unanswered inquiries")
+		self.assertContains(self.client.get(reverse("a4-charts")), "Top Listings by Inquiries")
 		self.assertNotContains(response, f"More actions for {listing.title}")
 
 	def test_profile_separates_seller_and_buyer_actions(self):
@@ -222,7 +224,7 @@ class SellerListingsViewTests(TestCase):
 		)
 
 		self.client.force_login(self.user)
-		response = self.client.get(reverse("seller-listings"))
+		response = self.client.get(reverse("profile"))
 		self.assertEqual(response.status_code, 200)
 		self.assertEqual(response.context["reserved_count"], 1)
 		self.assertEqual(response.context["buyer_unanswered_inquiries"], 1)
@@ -336,8 +338,8 @@ class SellerListingsViewTests(TestCase):
 		self.assertNotContains(response, "vs. estimated value")
 		self.assertContains(response, "Confirm Item Received &amp; Complete Order")
 		self.assertContains(response, 'aria-current="page" href="/profile/pickups/"')
-		self.assertContains(response, 'data-vega-spec="/vega-lite/earned-spent.json"')
-		self.assertContains(response, 'data-vega-spec="/vega-lite/listing-inquiries.json"')
+		# Charts live on the Insights page, not on every profile page.
+		self.assertNotContains(response, "data-vega-spec=")
 		for removed_text in (
 			"Download Purchase Receipts",
 			"Good finds. A brighter tomorrow",
@@ -484,4 +486,60 @@ class SellerListingsViewTests(TestCase):
 		self.assertNotContains(response, "reviews")
 		self.assertNotContains(response, "Preferred meetup")
 		self.assertNotContains(response, "Notification Preferences")
-		self.assertContains(response, "Edit Profile")
+		self.assertContains(response, f'href="{reverse("seller-settings")}" data-dashboard-tab>Edit Profile')
+
+
+class ProfileNavigationTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			email_verified=True, email_verified_at=timezone.now(),
+			username="nav-user", email="nav-user@illinois.edu", display_name="Nav User",
+		)
+		self.client.force_login(self.user)
+
+	def test_every_profile_page_has_the_nav_and_no_dashboard(self):
+		for route in ("seller-listings", "seller-settings", "buyer-pickups", "buyer-bundles",
+				"buyer-purchase-history", "buyer-watchlist"):
+			with self.subTest(route=route):
+				response = self.client.get(reverse(route))
+				self.assertContains(response, "data-profile-nav")
+				self.assertContains(response, f'aria-current="page" href="{reverse(route)}"')
+				self.assertNotContains(response, "Actions Needed")
+				self.assertNotContains(response, "data-vega-spec=")
+
+	def test_overview_links_to_insights_and_header_opens_overview(self):
+		response = self.client.get(reverse("profile"))
+		self.assertContains(response, "Actions Needed - Items Sold")
+		self.assertContains(response, 'class="profile-insights-link" href="/charts/"')
+		self.assertContains(response, f'class="header-user" href="{reverse("profile")}"')
+		insights = self.client.get(reverse("a4-charts"))
+		self.assertContains(insights, 'aria-current="page" href="/charts/"')
+		self.assertContains(insights, "data-profile-nav")
+
+
+class ListingFormCancelTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(
+			email_verified=True, email_verified_at=timezone.now(),
+			username="cancel-user", email="cancel-user@illinois.edu", display_name="Cancel User",
+		)
+		self.client.force_login(self.user)
+
+	def cancel_link(self, response):
+		self.assertEqual(response.status_code, 200)
+		return response.context["cancel_url"]
+
+	def test_cancel_returns_to_the_previous_page(self):
+		page = self.client.get(reverse("listing-create-url"), HTTP_REFERER="http://testserver/profile/listings/?status=ACTIVE")
+		self.assertEqual(self.cancel_link(page), "http://testserver/profile/listings/?status=ACTIVE")
+		self.assertContains(page, 'name="next" value="http://testserver/profile/listings/?status=ACTIVE"')
+
+	def test_cancel_ignores_other_sites_and_the_form_itself(self):
+		for referer in ("https://evil.example/", "http://testserver" + reverse("listing-create-url")):
+			with self.subTest(referer=referer):
+				page = self.client.get(reverse("listing-create-url"), HTTP_REFERER=referer)
+				self.assertEqual(self.cancel_link(page), reverse("home"))
+
+	def test_next_survives_a_failed_save(self):
+		page = self.client.post(reverse("listing-create-url"), {"next": "/profile/listings/"})
+		self.assertEqual(self.cancel_link(page), "/profile/listings/")

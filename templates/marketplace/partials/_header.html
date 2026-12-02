@@ -79,8 +79,12 @@
         href="{% url 'bundles:select_space' %}"
         data-bundle-modal-trigger
         data-modal-url="{% url 'bundles:start_modal' %}"
-        >Bundle</a
       >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg
+        ><span>Bundle</span>
+      </a>
       <a class="icon-button messages-link{% if request.resolver_match.url_name == 'messages' %} is-active{% endif %}"
         href="{% url 'messages' %}" aria-label="Messages"{% if campus_access %} data-unread-url="{% url 'messaging_unread' %}"{% endif %}{% if request.resolver_match.url_name == 'messages' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -102,12 +106,11 @@
           <path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg
         ><span data-saved-count>0</span>
       </button>
-      <a class="button" href="{% url 'a4-charts' %}">My charts</a>
       {% endif %}
         {% if request.user.is_authenticated %}
           {% if request.user.is_staff %}<a class="button" href="{% url 'ai-search-analytics' %}">AI analytics</a>{% endif %}
           {% if campus_access %}
-            <a class="header-user" href="{% url 'seller-listings' %}"><span class="header-avatar">{{ request.user.display_name|default:request.user.username|slice:":1"|upper }}</span><span>{{ request.user.display_name|default:request.user.username }}</span></a>
+            {% with name=request.user.display_name|default:request.user.username %}<a class="header-user" href="{% url 'profile' %}" aria-label="My profile ({{ name }})" title="My profile ({{ name }})"><span class="header-avatar" aria-hidden="true">{{ name|slice:":1"|upper }}</span></a>{% endwith %}
           {% else %}
             <a class="account-status" href="{% url 'account' %}">{% if request.user.is_staff %}Admin session{% else %}Verify account{% endif %}</a>
           {% endif %}

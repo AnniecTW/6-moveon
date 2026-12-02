@@ -40,6 +40,7 @@ urlpatterns = [
     path("reports/listings.json", reports.listings_json, name="listing-export-json"),
     # Marketplace pages and preserved account workflows.
     path("profile/inquiries.png", charts.listing_inquiry_png, name="listing-inquiry-chart"),
+    path("profile/", views.profile_overview_view, name="profile"),
     path("profile/listings/", views.seller_listings_view, name="seller-listings"),
     path("profile/listings/<int:primary_key>/markdown-suggestion/", views.request_deadline_suggestion, name="request-deadline-suggestion"),
     path("profile/listings/notifications/<int:notification_id>/open/", views.open_deadline_notification, name="deadline-notification-open"),

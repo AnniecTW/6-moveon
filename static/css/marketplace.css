@@ -1,8 +1,8 @@
-@import url("./marketplace/theme.css");
-@import url("./marketplace/layout.css?v=search-sparkle-tooltip-1");
-@import url("./marketplace/components.css?v=ai-search-notice-1");
-@import url("./marketplace/featured.css");
-@import url("./marketplace/account.css");
-@import url("./marketplace/detail.css?v=2");
-@import url("./marketplace/listing-form.css?v=14");
-@import url("./marketplace/report.css?v=3");
+@import url("./marketplace/theme.css?v=type-16d");
+@import url("./marketplace/layout.css?v=type-16d");
+@import url("./marketplace/components.css?v=type-16d");
+@import url("./marketplace/featured.css?v=type-16d");
+@import url("./marketplace/account.css?v=type-16d");
+@import url("./marketplace/detail.css?v=type-16d");
+@import url("./marketplace/listing-form.css?v=type-16d");
+@import url("./marketplace/report.css?v=type-16d");
