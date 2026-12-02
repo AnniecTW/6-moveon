@@ -17,7 +17,7 @@ ACCOUNT_ROUTES = frozenset({
 PUBLIC_ROUTES = ACCOUNT_ROUTES | frozenset({
     "home", "listing-list-url", "listing-detail-url",
     "listing_manual", "listing_render", "listing_cbv_base", "listing_cbv_generic",
-    "listing-api", "listing-api-demo",
+    "listing-api", "listing-api-demo", "privacy",
 })
 # Staff-only pages that external reviewers (staff without a campus email) must reach.
 # Their views require login (via the Django admin sign-in) and is_staff themselves.

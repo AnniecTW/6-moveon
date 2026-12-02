@@ -3,6 +3,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from marketplace.local_llm import (
     GROQ_CHAT_URL, GROQ_MAX_COMPLETION_TOKENS, GROQ_TIMEOUT_SECONDS,
@@ -93,6 +94,9 @@ class GroqSearchViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         seller = User.objects.create_user(username="groq-seller", email="groq-seller@example.com")
+        cls.searcher = User.objects.create_user(
+            username="searcher", email="searcher@illinois.edu",
+            email_verified=True, email_verified_at=timezone.now())
         kind = ItemType.objects.create(
             category=ItemCategory.objects.create(category_name="Furniture"), item_type_name="Lamp",
         )
@@ -107,6 +111,7 @@ class GroqSearchViewTests(TestCase):
         )
 
     def _search(self):
+        self.client.force_login(self.searcher)
         return self.client.get(reverse("home"), {"q": "bedroom lamp", "search_mode": "ai"})
 
     def test_groq_ranking_orders_results_and_exposes_metrics(self, retrieve, post):

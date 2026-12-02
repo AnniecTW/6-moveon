@@ -230,7 +230,7 @@ class GoogleOAuthTests(TestCase):
         user.account_status = "SUSPENDED"
         user.save()
         response, _ = self.callback()
-        self.assertContains(self.client.get(response.url), "unavailable")
+        self.assertContains(self.client.get(response.url), "This account has been suspended.")
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_unsafe_next_falls_back_to_home(self):

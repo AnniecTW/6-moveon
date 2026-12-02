@@ -2,6 +2,7 @@
 
 import json
 import uuid
+from datetime import timedelta
 from functools import wraps
 
 from django.core.exceptions import ValidationError
@@ -13,17 +14,18 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from PIL import Image, UnidentifiedImageError
 
 from bundles.models import Bundle, BundleItem
 from marketplace.auth_backend import has_campus_access
+from marketplace.image_safety import ImageRejected, SafetyCheckUnavailable, prepare_upload
 from marketplace.models import DeadlineNotification, Listing, Transaction
 from .models import Conversation, Message, MessageImage
 
 PAGE_SIZE = 30
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
-IMAGE_FORMATS = {"JPEG": ("image/jpeg", ".jpg"), "PNG": ("image/png", ".png"),
-                 "WEBP": ("image/webp", ".webp"), "GIF": ("image/gif", ".gif")}
+# Unsent uploads per user. At the cap, uploads older than a day are removed.
+MAX_UNSENT_IMAGES = 30
+UNSENT_IMAGE_MAX_AGE = timedelta(hours=24)
 
 
 def error(message, status=400, code="invalid_request"):
@@ -142,6 +144,7 @@ def page(request):
             "decision": reverse("messaging_request_decision", args=["__id__"]),
             "upload": reverse("messaging_upload"),
             "attachment": reverse("messaging_attachment", args=["__id__"]),
+            "report": reverse("report_message", args=[0]).replace("/0/", "/__id__/"),
             "account": reverse("account"), "home": reverse("home"),
         },
     })
@@ -292,31 +295,34 @@ def mark_read(request, conversation_id):
                          "unreadCount": conversation.messages.filter(is_read=False).exclude(sender=request.user).count()})
 
 
+def has_room_for_upload(user):
+    """Check the unsent-upload cap, clearing this user's day-old unsent images if needed."""
+    unsent = MessageImage.objects.filter(uploader=user, message__isnull=True)
+    if unsent.count() < MAX_UNSENT_IMAGES:
+        return True
+    # Delete one by one so each file is removed from storage too.
+    for image in unsent.filter(created_at__lt=timezone.now() - UNSENT_IMAGE_MAX_AGE):
+        image.delete()
+    return unsent.count() < MAX_UNSENT_IMAGES
+
+
 @require_POST
 def upload(request):
     conversation = participant(request, request.POST.get("conversationId"))
-    file = request.FILES.get("file")
-    if not file or file.size > MAX_IMAGE_BYTES or file.size == 0:
-        return error("Choose an image of 10MB or less.")
+    if not has_room_for_upload(request.user):
+        return error("You have too many unsent images. Send or remove some before adding more.",
+                     429, "too_many_unsent_images")
     try:
-        file.seek(0)
-        with Image.open(file) as image:
-            if image.width * image.height > 20_000_000:
-                return error("Image dimensions are too large.")
-            image.verify()
-            format_name = image.format
-        if format_name not in IMAGE_FORMATS:
-            return error("Use JPEG, PNG, WebP, or GIF.")
-        file.seek(0)
-        with Image.open(file) as image:
-            image.load()
-        file.seek(0)
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
-        return error("The file is not a valid image.")
-    content_type, suffix = IMAGE_FORMATS[format_name]
-    file.name = f"{uuid.uuid4().hex}{suffix}"
-    image = MessageImage.objects.create(conversation=conversation, uploader=request.user,
-                                        file=file, content_type=content_type)
+        cleaned = prepare_upload(request.FILES.get("file"), max_bytes=MAX_IMAGE_BYTES)
+    except ImageRejected as exc:
+        return error(str(exc))
+    except SafetyCheckUnavailable:
+        return error("We couldn't check this image right now. Please try again in a moment.",
+                     503, "temporarily_unavailable")
+    image = MessageImage(conversation=conversation, uploader=request.user,
+                         content_type=cleaned.content_type)
+    image.file.save(f"{uuid.uuid4().hex}.{cleaned.extension}", cleaned.file, save=False)
+    image.save()
     return JsonResponse({"id": str(image.pk), "url": image_url(image)}, status=201)
 
 

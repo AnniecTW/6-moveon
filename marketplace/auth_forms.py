@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.forms import AuthenticationForm
 from allauth.account.adapter import get_adapter
 
-from .auth_backend import has_campus_access
+from .auth_backend import credential_user, has_campus_access
 from .models import User
 from .email_state import sync_campus_email
 
@@ -13,6 +13,7 @@ class CampusAuthenticationForm(AuthenticationForm):
         "invalid_login": "Please enter a correct username or campus email and password.",
         "inactive": "This account is inactive.",
     }
+    suspended_message = "This account has been suspended. Contact the MoveOn team if you think this is a mistake."
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -24,6 +25,19 @@ class CampusAuthenticationForm(AuthenticationForm):
         self.fields["password"].widget.attrs.update(
             {"placeholder": "Your password", "autocomplete": "current-password"}
         )
+
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError as error:
+            # Only say "suspended" once the password is right, so it can't be
+            # used to probe which accounts exist.
+            if error.code == "invalid_login":
+                user = credential_user(self.cleaned_data.get("username"),
+                                       self.cleaned_data.get("password"))
+                if user and user.account_status == User.AccountStatus.SUSPENDED:
+                    raise forms.ValidationError(self.suspended_message, code="suspended") from None
+            raise
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)

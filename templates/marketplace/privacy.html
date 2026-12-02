@@ -1,0 +1,36 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Privacy notice · MoveOn{% endblock %}
+{% block listing_content %}
+<article class="legal-page">
+  <p class="legal-eyebrow">Last updated December 2, 2026</p>
+  <h1>Privacy notice</h1>
+  <p>MoveOn is a student marketplace for the University of Illinois campus. This page explains what we keep and which outside services see your information.</p>
+
+  <h2>What we keep</h2>
+  <ul>
+    <li><strong>Your account:</strong> your username, display name, @illinois.edu email address and a hashed password. If you sign in with Google, we keep your Google account ID.</li>
+    <li><strong>What you post:</strong> listings, listing photos, messages, message images, and bundle requests.</li>
+    <li><strong>Searches:</strong> the text of your searches, so we can see how well search works.</li>
+    <li><strong>Reports:</strong> if you report a listing or message, we keep your report and a copy of what you reported for our team to review.</li>
+  </ul>
+
+  <h2>Photos you upload</h2>
+  <p>Before saving any photo, MoveOn removes hidden information such as location and camera details. Listing photos are public. Message images are visible only to the two people in the conversation.</p>
+  <p>Listing photos and message images are checked for explicit or violent content with Google Cloud Vision SafeSearch. Google processes these images only to provide the check and does not use them to train its models (<a href="https://cloud.google.com/vision/docs/data-usage" rel="noopener">Google Cloud Vision data usage FAQ</a>).</p>
+
+  <h2>AI features</h2>
+  <p>Some features send content to outside AI services:</p>
+  <ul>
+    <li><strong>Fill details from photos</strong> sends up to three of your listing photos to Google's Gemini API to suggest listing details. It only runs when you click the button.</li>
+    <li><strong>Bundles</strong> send the space and items you describe to Gemini to suggest item sets.</li>
+    <li><strong>Search</strong> sends your search text to Gemini and Groq to find and rank matching listings.</li>
+  </ul>
+  <p>On Gemini's free tier, Google may use this content to improve its products, and people may review it (<a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Gemini API Additional Terms</a>). Don't include personal information in photos or text you use with these features.</p>
+
+  <h2>Email</h2>
+  <p>We send account emails, such as verification codes and password reset links, to your campus address.</p>
+
+  <h2>Safety</h2>
+  <p>Our team reviews reports and may remove listings or suspend accounts that break the rules.</p>
+</article>
+{% endblock %}

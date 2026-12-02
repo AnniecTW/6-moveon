@@ -1,0 +1,17 @@
+{{ report_reasons|json_script:"report-reasons" }}
+<dialog class="report-dialog" data-report-dialog aria-labelledby="report-dialog-title">
+  <form class="report-form" data-report-form>
+    <h2 id="report-dialog-title" data-report-title>Report</h2>
+    <fieldset class="report-reasons">
+      <legend>Why are you reporting this?</legend>
+      <div data-report-options></div>
+    </fieldset>
+    <label class="report-details-label" for="report-details">Details <small>(optional)</small></label>
+    <textarea id="report-details" name="details" maxlength="500" rows="3" placeholder="Anything that helps us review it"></textarea>
+    <p class="report-status" data-report-status role="status" aria-live="polite"></p>
+    <div class="report-actions">
+      <button class="button" type="button" data-report-cancel>Cancel</button>
+      <button class="button primary" type="submit" data-report-submit>Send report</button>
+    </div>
+  </form>
+</dialog>

@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from marketplace.local_llm import LocalLLMError, parse_listing_ids, rank_listing_ids
 from marketplace.models import ItemCategory, ItemType, Listing, User
@@ -78,6 +79,9 @@ class LocalLLMSearchViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.seller = User.objects.create_user(username="seller", email="seller@example.com")
+        cls.searcher = User.objects.create_user(
+            username="searcher", email="searcher@illinois.edu",
+            email_verified=True, email_verified_at=timezone.now())
         category = ItemCategory.objects.create(category_name="Furniture")
         kind = ItemType.objects.create(category=category, item_type_name="Lamp")
         cls.first = cls._listing(kind, "Oak bedside lamp", "Warm bedroom light", "25.00")
@@ -93,6 +97,7 @@ class LocalLLMSearchViewTests(TestCase):
         )
 
     def _get(self, query="bedroom lighting", **filters):
+        self.client.force_login(self.searcher)
         return self.client.get(reverse("home"), {"q": query, "search_mode": "ai", **filters})
 
     @override_settings(LOCAL_LLM_ENABLED=False)

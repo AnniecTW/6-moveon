@@ -403,6 +403,17 @@
       retry.addEventListener("click", () => retrySend(conv.id, msg.id));
       meta.appendChild(retry);
     }
+    // Messages from the other person can be reported once they're saved.
+    if (!msg.mine && /^\d+$/.test(String(msg.id)) && config.report) {
+      const report = el("button", "report-link messaging__report", "Report");
+      report.type = "button";
+      report.addEventListener("click", () => window.MoveOnReport?.open({
+        url: endpoint(config.report, msg.id),
+        kind: "message",
+        onReported: () => { report.textContent = "Reported"; report.disabled = true; },
+      }));
+      meta.appendChild(report);
+    }
     wrap.appendChild(meta);
     return wrap;
   }
@@ -576,8 +587,8 @@
         alert('"' + file.name + '" is larger than 10MB and was skipped.');
         continue;
       }
-      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-        alert("Choose a JPEG, PNG, WebP, or GIF image.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Choose a JPEG, PNG or WebP image.");
         continue;
       }
       const att = { id: crypto.randomUUID(), convId, file, url: URL.createObjectURL(file), status: "uploading", uploadedId: null };

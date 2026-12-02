@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from marketplace import views
 from marketplace import oauth
+from marketplace import content_reports
 from messaging import api as messaging_api
 from bundles import messaging as bundle_messaging
 
@@ -36,6 +37,8 @@ urlpatterns = [
     path("api/messaging/requests/<str:request_id>/decision/", messaging_api.api_guard(messaging_api.request_decision), name="messaging_request_decision"),
     path("api/messaging/uploads/", messaging_api.api_guard(messaging_api.upload), name="messaging_upload"),
     path("api/messaging/attachments/<str:image_id>/", messaging_api.api_guard(messaging_api.attachment), name="messaging_attachment"),
+    path("api/reports/listings/<int:primary_key>/", content_reports.report_listing, name="report_listing"),
+    path("api/reports/messages/<int:message_id>/", content_reports.report_message, name="report_message"),
     path("account/", views.account_view, name="account"),
     path("account/logout/", views.account_logout_view, name="account_logout"),
     path("account/verify/", views.account_verify_view, name="account_verify"),
@@ -46,17 +49,19 @@ urlpatterns = [
     path("account/google/", oauth.google_login, name="account_google"),
     path("accounts/google/login/", oauth.google_login, name="google_login"),
     path("accounts/google/login/callback/", oauth.google_callback, name="google_callback"),
+    path("privacy/", views.privacy_view, name="privacy"),
     path("admin/", admin.site.urls),
     path("", include("marketplace.urls")),
     path("bundles/", include("bundles.urls")),
     path("listings/manual/", views.listing_manual_view, name="listing_manual"),
-    path("listings/render/", views.listing_render_view, name="listing_render"),
+    # Assignment demo routes for the different view styles; keyword search only.
+    path("listings/render/", views.listing_render_view, {"ai_search": False}, name="listing_render"),
     path(
         "listings/cbv-base/", views.ListingBaseView.as_view(), name="listing_cbv_base"
     ),
     path(
         "listings/cbv-generic/",
-        views.ListingListView.as_view(),
+        views.ListingListView.as_view(ai_search=False),
         name="listing_cbv_generic",
     ),
 ]

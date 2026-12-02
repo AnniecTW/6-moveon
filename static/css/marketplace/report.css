@@ -1,0 +1,131 @@
+.report-dialog {
+  width: min(420px, calc(100% - 32px));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgb(53 51 47 / 0.18);
+}
+
+.report-dialog::backdrop {
+  background: #302c2866;
+  backdrop-filter: blur(2px);
+}
+
+.report-form {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+
+.report-form h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.report-reasons {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.report-reasons legend {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.report-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.report-option:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.report-details-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-details-label small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.report-form textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.report-status {
+  min-height: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.report-status:empty {
+  display: none;
+}
+
+.report-status.is-error {
+  color: #9a3737;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Small text link used beside listings and messages. */
+.report-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-link:hover,
+.report-link:focus-visible {
+  color: var(--ink);
+}
+
+.report-link:disabled {
+  cursor: default;
+  text-decoration: none;
+}
+
+.listing-report-link {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* Privacy notice */
+.legal-page { max-width: 720px; margin: 36px auto 0; line-height: 1.6; }
+.legal-page p { margin: 0 0 10px; }
+.legal-page h1 { margin: 4px 0 12px; }
+.legal-page h2 { margin: 28px 0 8px; font-size: 20px; }
+.legal-page ul { padding-left: 20px; }
+.legal-page li + li { margin-top: 6px; }
+.legal-eyebrow { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }

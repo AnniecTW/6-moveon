@@ -26,7 +26,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.views import View
 from django.views.generic import ListView, UpdateView
-from PIL import Image, UnidentifiedImageError
+from .image_safety import ImageRejected, SafetyCheckUnavailable, prepare_upload
 from .auth_forms import CampusAuthenticationForm, ListingSignupForm
 from .auth_backend import credential_user, has_campus_access
 from .email_verification import EmailDeliveryError, consume_code, issue_code
@@ -220,6 +220,10 @@ class CampusPasswordResetConfirmView(PasswordResetConfirmView):
         return context
 
 
+def privacy_view(request):
+    return render(request, "marketplace/privacy.html")
+
+
 def password_reset_done_view(request):
     return render(request, "marketplace/account.html", _account_context(request, auth_mode="reset_sent"))
 
@@ -236,16 +240,17 @@ def account_logout_view(request):
 def listing_manual_view(request):
     template = loader.get_template("marketplace/listing_list.html")
     return HttpResponse(
-        template.render(browse_context(request, use_local_llm=True), request)
+        template.render(browse_context(request, use_local_llm=False), request)
     )
 
 
 # 2. FBV (render shortcut)
-def listing_render_view(request):
+def listing_render_view(request, ai_search=True):
+    # The home page offers AI search; the /listings/render/ demo route is keyword-only.
     return render(
         request,
         "marketplace/listing_list.html",
-        browse_context(request, use_local_llm=True),
+        browse_context(request, use_local_llm=ai_search),
     )
 
 
@@ -255,7 +260,7 @@ class ListingBaseView(View):
         return render(
             request,
             "marketplace/listing_list.html",
-            browse_context(request, use_local_llm=True),
+            browse_context(request, use_local_llm=False),
         )
 
 
@@ -264,9 +269,10 @@ class ListingListView(ListView):  # Naming Pattern: <Model><Purpose>View
     model = Listing
     template_name = "marketplace/listing_list.html"
     context_object_name = "listings"
+    ai_search = True  # The /listings/cbv-generic/ demo route turns this off.
 
     def get_queryset(self):
-        self.browse = browse_context(self.request, use_local_llm=True)
+        self.browse = browse_context(self.request, use_local_llm=self.ai_search)
         return self.browse["listings"]
 
     def get_context_data(self, **kwargs):
@@ -540,11 +546,6 @@ MAX_UNATTACHED_LISTING_IMAGES = 30
 MAX_ANALYSIS_IMAGES = 3
 MAX_IMAGE_ANALYSES_PER_WINDOW = 5
 IMAGE_ANALYSIS_RATE_LIMIT_SECONDS = 600
-LISTING_IMAGE_FORMATS = {
-    "JPEG": "jpg",
-    "PNG": "png",
-    "WEBP": "webp",
-}
 
 
 @login_required
@@ -567,26 +568,16 @@ def listing_image_upload(request):
             status=400,
         )
 
-    if uploaded_file.size == 0 or uploaded_file.size > MAX_LISTING_IMAGE_BYTES:
-        return JsonResponse(
-            {"error": "Choose an image that is 5MB or smaller."}, status=400
-        )
     try:
-        uploaded_file.seek(0)
-        with Image.open(uploaded_file) as image:
-            image.verify()
-            image_format = image.format
-    except (Image.DecompressionBombError, OSError, UnidentifiedImageError, ValueError):
+        cleaned = prepare_upload(uploaded_file, max_bytes=MAX_LISTING_IMAGE_BYTES)
+    except ImageRejected as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except SafetyCheckUnavailable:
         return JsonResponse(
-            {"error": "The file is not a valid image."}, status=400
+            {"error": "We couldn't check this photo right now. Please try again in a moment."},
+            status=503,
         )
-    if image_format not in LISTING_IMAGE_FORMATS:
-        return JsonResponse(
-            {"error": "Use a JPEG, PNG, or WebP image."}, status=400
-        )
-    uploaded_file.seek(0)
-    uploaded_file.name = f"{uuid4().hex}.{LISTING_IMAGE_FORMATS[image_format]}"
-    pending_image.image = uploaded_file
+    pending_image.image.save(f"{uuid4().hex}.{cleaned.extension}", cleaned.file, save=False)
 
     pending_image.save(using=database)
     return JsonResponse({"id": pending_image.pk, "url": pending_image.url}, status=201)
