@@ -502,13 +502,14 @@ def listing_publish(request, primary_key):
         "urgent_minimum_price": (
             str(listing.urgent_minimum_price) if listing.urgent_minimum_price is not None else ""
         ),
+        "urgent_floor_percentage": (
+            str(listing.urgent_floor_percentage) if listing.urgent_floor_percentage is not None else ""
+        ),
         "move_out_date": (
             listing.move_out_date.isoformat() if listing.move_out_date else ""
         ),
         "bundle_eligible": "on" if listing.bundle_eligible else "",
-        "bundle_discount_cap": (
-            str(listing.bundle_discount_cap) if listing.bundle_discount_cap is not None else ""
-        ),
+        "bundle_discount_speed": listing.bundle_discount_speed,
         "sell_no_matter_what": "on" if listing.sell_no_matter_what else "",
         "image_ids": ",".join(str(image_id) for image_id in image_ids),
     }

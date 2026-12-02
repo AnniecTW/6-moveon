@@ -186,12 +186,6 @@
             {% for error in form.move_out_date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
           </div>
           <div class="field-group moveout-extra">
-            <label for="{{ form.urgent_minimum_price.id_for_label }}">Urgent Minimum</label>
-            <div class="currency-field"><span aria-hidden="true">$</span>{{ form.urgent_minimum_price }}</div>
-            <p class="moveout-price-hint">Used only with Sell no matter what. A price below your normal minimum needs separate approval.</p>
-            {% for error in form.urgent_minimum_price.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="field-group moveout-extra">
             <label for="{{ form.deadline_base_price.id_for_label }}">Move-Out Deadline Markdown Base Price</label>
             <div class="currency-field"><span aria-hidden="true">$</span>{{ form.deadline_base_price }}</div>
             <p class="moveout-price-hint">Starts at your original asking price and stays fixed unless you edit it.</p>
@@ -213,11 +207,11 @@
           <span><strong>Participation in bundle sale</strong><small>Allow buyers to include this item in discounted bundles.</small></span>
           <span class="consent-check" aria-hidden="true">✓</span>
         </label>
-        <div class="field-group">
-          <label for="{{ form.bundle_discount_cap.id_for_label }}">Maximum bundle discount per item (optional)</label>
-          <div class="currency-field"><span aria-hidden="true">$</span>{{ form.bundle_discount_cap }}</div>
-          <p class="moveout-price-hint">Requires bundle participation and a normal minimum price. Leave blank for no automatic bundle discount. You still approve each buyer request.</p>
-          {% for error in form.bundle_discount_cap.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <div class="field-group" data-bundle-speed-panel{% if not form.bundle_eligible.value %} hidden{% endif %}>
+          <label for="{{ form.bundle_discount_speed.id_for_label }}">Bundle discount speed</label>
+          {{ form.bundle_discount_speed }}
+          <p class="moveout-price-hint">Conservative keeps prices higher longer; Moderate balances timing; Aggressive offers larger discounts earlier. Over the final 30 days, discounts use the room above your authorized minimum and reach it at move-out. Without a date, only a one-cent opening discount applies.</p>
+          {% for error in form.bundle_discount_speed.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
         </div>
         <label class="consent-choice">
           {{ form.sell_no_matter_what }}
@@ -227,9 +221,22 @@
               <circle cx="8" cy="16" r="1" />
             </svg>
           </span>
-          <span><strong>Sell no matter what</strong><small>Suggest earlier markdowns toward your urgent minimum. Each price below your normal minimum needs approval.</small></span>
+          <span><strong>Sell no matter what</strong><small>Authorize bundle prices below your normal minimum, down to your selected percentage of the original listing price. No additional below-minimum approval is required for bundles.</small></span>
           <span class="consent-check" aria-hidden="true">✓</span>
         </label>
+        <div class="field-group" data-urgent-floor-panel{% if not form.bundle_eligible.value or not form.sell_no_matter_what.value %} hidden{% endif %} data-original-price="{{ form.instance.original_listing_price|default_if_none:'' }}">
+          <label for="{{ form.urgent_floor_choice.id_for_label }}">Lowest bundle price (% of original listing price)</label>
+          {{ form.urgent_floor_choice }}
+          <div data-custom-floor>
+            <label for="{{ form.urgent_floor_percentage.id_for_label }}">Custom percentage (0.01–100%)</label>
+            {{ form.urgent_floor_percentage }}
+          </div>
+          <p class="moveout-price-hint" data-urgent-floor-preview aria-live="polite">Select a percentage to see your bundle price hard stop.</p>
+          <p class="moveout-price-hint">This is the percentage of the price you keep, not the percentage discount. The original price stays fixed after the listing is first saved. Standalone deadline markdowns still use the existing review process.</p>
+          {% for error in form.urgent_floor_choice.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          {% for error in form.urgent_floor_percentage.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          {% for error in form.urgent_minimum_price.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
       </section>
     </div>
 
@@ -250,6 +257,35 @@
 <script src="{% static 'js/marketplace/type-suggestions.js' %}?v=3" defer></script>
 <script>
   const listingPriceField = document.getElementById("id_listing_price");
+  const bundleToggle = document.getElementById("id_bundle_eligible");
+  const speedPanel = document.querySelector("[data-bundle-speed-panel]");
+  const speedChoice = document.getElementById("id_bundle_discount_speed");
+  const urgentToggle = document.getElementById("id_sell_no_matter_what");
+  const urgentPanel = document.querySelector("[data-urgent-floor-panel]");
+  const floorChoice = document.getElementById("id_urgent_floor_choice");
+  const customFloor = document.getElementById("id_urgent_floor_percentage");
+  const updateUrgentFloor = () => {
+    if (!urgentPanel || !floorChoice || !customFloor) return;
+    const bundleEnabled = bundleToggle.checked;
+    const urgentEnabled = bundleEnabled && urgentToggle.checked;
+    speedPanel.hidden = !bundleEnabled;
+    speedChoice.disabled = !bundleEnabled;
+    urgentPanel.hidden = !urgentEnabled;
+    const isCustom = floorChoice.value === "custom";
+    urgentPanel.querySelector("[data-custom-floor]").hidden = !isCustom;
+    customFloor.disabled = !urgentEnabled || !isCustom;
+    floorChoice.disabled = !urgentEnabled;
+    const percentage = Number(isCustom ? customFloor.value : floorChoice.value);
+    const original = Number(urgentPanel.dataset.originalPrice || listingPriceField.value);
+    const floor = Math.ceil((original * percentage / 100 - 1e-9) * 100) / 100;
+    urgentPanel.querySelector("[data-urgent-floor-preview]").textContent =
+      original > 0 && percentage > 0 && percentage <= 100 ?
+        `Bundle price hard stop: $${floor.toFixed(2)} (${percentage}% of $${original.toFixed(2)}).` :
+        "Enter a listing price and a percentage greater than 0 and at most 100.";
+  };
+  [bundleToggle, urgentToggle, floorChoice, customFloor, listingPriceField].forEach(field =>
+    field?.addEventListener("input", updateUrgentFloor));
+  updateUrgentFloor();
   const deadlineBaseField = document.getElementById("id_deadline_base_price");
   let deadlineBaseEdited = Boolean(deadlineBaseField?.value);
   const fillDeadlineBase = () => {

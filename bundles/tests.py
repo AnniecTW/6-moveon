@@ -259,6 +259,30 @@ class BundleWizardTests(TestCase):
             )
             self.assertNotEqual(sofa_item.listing_id, self.buyers_own_sofa.id)
 
+    def test_all_tiers_show_same_proposed_prices_as_summary(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from .pricing import propose
+        for listing in (self.cheap_sofa, self.pricey_sofa, self.rug, self.lamp):
+            listing.minimum_price = listing.listing_price / 2
+            listing.move_out_date = timezone.localdate() + timedelta(days=15)
+            listing.save()
+        bundle = self._start_wizard()
+        for tier in ("BUDGET", "BEST_VALUE", "PREMIUM"):
+            builder = self.client.get(f"{reverse('bundles:builder')}?bundle={bundle.id}&tier={tier}")
+            self.assertEqual(builder.status_code, 200)
+            items = builder.context["bundle_items"]
+            expected = sum((propose(item.listing)[0] for item in items), Decimal("0"))
+            self.assertEqual(builder.context["proposed_total"], expected)
+            self.assertGreater(builder.context["bundle_savings"], 0)
+            for item in items:
+                self.assertContains(builder, f"Proposed ${item.proposed_bundle_price:.2f}")
+            for category in builder.context["categories"]:
+                for candidate in category["swap_candidates"]:
+                    self.assertEqual(candidate.proposed_bundle_price, propose(candidate)[0])
+            summary = self.client.get(f"{reverse('bundles:summary')}?bundle={bundle.id}")
+            self.assertEqual(summary.context["total"], expected)
+
     def test_heuristic_tiers_are_price_ordered(self):
         bundle = self._start_wizard()
 

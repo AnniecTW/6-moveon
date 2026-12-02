@@ -4,6 +4,7 @@ import os
 import re
 import tempfile
 import uuid
+from decimal import Decimal
 from unittest.mock import Mock, patch
 
 from django.core import mail
@@ -228,7 +229,6 @@ class MessagingApiTests(TestCase):
     def test_bundle_decision_creates_transaction_once(self):
         self.listing.bundle_eligible = True
         self.listing.minimum_price = 40
-        self.listing.bundle_discount_cap = 5
         self.listing.benchmark_price = 45
         self.listing.valuation_metadata = {"evidence_grade": "LOW"}
         self.listing.save()
@@ -244,33 +244,48 @@ class MessagingApiTests(TestCase):
         response = self.post_json("messaging_request_decision", item.pk, data={"decision": "accepted"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "accepted")
-        self.assertEqual(Transaction.objects.get(bundle_item=item).agreed_price, 45)
+        self.assertEqual(Transaction.objects.get(bundle_item=item).agreed_price, price)
         self.assertEqual(self.post_json("messaging_request_decision", item.pk, data={"decision": "accepted"}).status_code, 200)
         self.assertEqual(Transaction.objects.count(), 1)
 
-    def test_bundle_proposal_respects_floor_cap_and_current_markdown(self):
+    def test_bundle_proposal_respects_floor_and_current_markdown(self):
         self.listing.listing_price = 42
         self.listing.minimum_price = 40
-        self.listing.bundle_discount_cap = 10
         self.listing.bundle_eligible = True
         self.listing.benchmark_price = 30
         self.listing.valuation_metadata = {"evidence_grade": "LOW"}
         price, details = propose(self.listing)
-        self.assertEqual(price, 40)
-        self.assertEqual(details["proposed_discount"], "2.00")
+        self.assertEqual(price, Decimal("41.99"))
+        self.assertEqual(details["proposed_discount"], "0.01")
         self.listing.valuation_metadata = {"evidence_grade": "VERY_LOW"}
-        self.assertEqual(propose(self.listing)[0], 42)
+        self.assertEqual(propose(self.listing)[0], price)
         self.listing.valuation_metadata = {"evidence_grade": "LOW"}
-        self.listing.bundle_discount_cap = None
-        self.assertEqual(propose(self.listing)[0], 42)
-        self.listing.bundle_discount_cap = 10
+        self.assertEqual(propose(self.listing)[0], price)
         self.listing.minimum_price = None
         self.assertEqual(propose(self.listing)[0], 42)
+
+    def test_bundle_accepts_percentage_authorized_price_below_normal_minimum(self):
+        self.listing.bundle_eligible = True
+        self.listing.minimum_price = Decimal("49.50")
+        self.listing.sell_no_matter_what = True
+        self.listing.urgent_floor_percentage = Decimal("20")
+        self.listing.move_out_date = timezone.localdate()
+        self.listing.save()
+        price, calculation = propose(self.listing)
+        self.assertLess(price, self.listing.minimum_price)
+        bundle = Bundle.objects.create(buyer=self.buyer, space=Bundle.Space.BEDROOM,
+                                       status=Bundle.Status.REQUESTS_SENT)
+        item = BundleItem.objects.create(bundle=bundle, listing=self.listing,
+            listing_price_snapshot=self.listing.listing_price, proposed_bundle_price=price,
+            discount_calculation=calculation, item_status=BundleItem.ItemStatus.REQUESTED)
+        self.login(self.seller)
+        response = self.post_json("messaging_request_decision", item.pk, data={"decision": "accepted"})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(Transaction.objects.get(bundle_item=item).agreed_price, price)
 
     def test_changed_bundle_terms_require_new_seller_approval(self):
         self.listing.bundle_eligible = True
         self.listing.minimum_price = 40
-        self.listing.bundle_discount_cap = 5
         self.listing.benchmark_price = 40
         self.listing.valuation_metadata = {"evidence_grade": "LOW"}
         self.listing.save()
@@ -281,8 +296,8 @@ class MessagingApiTests(TestCase):
             listing_price_snapshot=self.listing.listing_price, proposed_bundle_price=price,
             discount_calculation=calculation, item_status=BundleItem.ItemStatus.REQUESTED)
         self.login(self.seller)
-        self.listing.bundle_discount_cap = 1
-        self.listing.save(update_fields=["bundle_discount_cap"])
+        self.listing.bundle_discount_speed = "AGGRESSIVE"
+        self.listing.save(update_fields=["bundle_discount_speed"])
         result = self.post_json("messaging_request_decision", item.pk,
                                 data={"decision": "accepted"})
         self.assertEqual(result.status_code, 409)
@@ -292,7 +307,6 @@ class MessagingApiTests(TestCase):
     def test_bundle_send_is_idempotent_and_keeps_existing_request_link(self):
         self.listing.bundle_eligible = True
         self.listing.minimum_price = 40
-        self.listing.bundle_discount_cap = 6
         self.listing.benchmark_price = 45
         self.listing.valuation_metadata = {"evidence_grade": "LOW"}
         self.listing.save()
@@ -319,9 +333,9 @@ class MessagingApiTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(self.conversation.bundle_item_id, old_item.pk)
         self.assertEqual(item.item_status, BundleItem.ItemStatus.REQUESTED)
-        self.assertEqual(item.proposed_bundle_price, 45)
-        self.assertEqual(item.discount_calculation["proposed_discount"], "5.00")
-        self.assertEqual(item.discount_calculation["policy_version"], "bundle-market-gap-v1")
+        self.assertEqual(item.proposed_bundle_price, Decimal("49.99"))
+        self.assertEqual(item.discount_calculation["proposed_discount"], "0.01")
+        self.assertEqual(item.discount_calculation["policy_version"], "bundle-room-v4")
         self.assertEqual(Message.objects.count(), 3)
 
     @staticmethod

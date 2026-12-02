@@ -64,7 +64,8 @@
                 <div class="card-content">
                   <p class="eyebrow">{{ category.item_type_name }}</p>
                   <h3>{{ category.current_item.listing.title }}</h3>
-                  <p class="prices"><strong>${{ category.current_item.listing.listing_price }}</strong></p>
+                  <p class="prices"><strong>Proposed ${{ category.current_item.proposed_bundle_price|floatformat:2 }}</strong>{% if category.current_item.bundle_savings > 0 %} <del>${{ category.current_item.listing.listing_price|floatformat:2 }}</del>{% endif %}</p>
+                  {% if category.current_item.bundle_savings > 0 %}<p class="muted">Save ${{ category.current_item.bundle_savings|floatformat:2 }} in this bundle</p>{% endif %}
                   <p class="card-meta">
                     <span>by {{ category.current_item.listing.seller.display_name }}</span>
                     <span class="condition">{{ category.current_item.listing.get_condition_display }}</span>
@@ -83,7 +84,7 @@
                           <input type="hidden" name="listing_id" value="{{ candidate.id }}" />
                           <div class="swap-candidate__info">
                             <h4>{{ candidate.title }}</h4>
-                            <p class="swap-candidate__price"><strong>${{ candidate.listing_price }}</strong></p>
+                            <p class="swap-candidate__price"><strong>Proposed ${{ candidate.proposed_bundle_price|floatformat:2 }}</strong>{% if candidate.proposed_bundle_price < candidate.listing_price %} <del>${{ candidate.listing_price|floatformat:2 }}</del>{% endif %}</p>
                             <p class="muted">by {{ candidate.seller.display_name }} · {{ candidate.get_condition_display }}</p>
                           </div>
                           <button type="submit" class="button swap-candidate__button">Swap in</button>
@@ -104,7 +105,8 @@
     <aside class="filter-panel wizard-sidebar">
       <h2>Bundle summary</h2>
       <p><span class="muted">Items selected</span><br /><strong>{{ items_count }}</strong></p>
-      <p><span class="muted">Total</span><br /><strong>${{ individual_total }}</strong></p>
+      <p><span class="muted">Proposed total</span><br /><strong>${{ proposed_total|floatformat:2 }}</strong></p>
+      <p class="muted">Listed total: ${{ individual_total|floatformat:2 }}. Proposed savings: ${{ bundle_savings|floatformat:2 }}. Sellers must accept proposed prices.</p>
       {% if items_count < minimum_items %}
         <p class="muted">Select at least {{ minimum_items }} items to unlock checkout.</p>
       {% endif %}

@@ -31,6 +31,7 @@ from django.utils import timezone
 from marketplace.featured import DEMO_USERNAME
 from marketplace.models import ItemCategory, ItemType, Listing, Transaction
 from messaging.models import Conversation, Message
+from marketplace.demo_bundle_pricing import seed_bundle_pricing
 
 User = get_user_model()
 
@@ -197,7 +198,7 @@ class Command(BaseCommand):
                 # this command after seed_demo_data will pick it up.
                 continue
             price = Decimal(price)
-            _, created = Listing.objects.get_or_create(
+            listing, created = Listing.objects.get_or_create(
                 title=title,
                 seller=users[username],
                 defaults={
@@ -216,6 +217,7 @@ class Command(BaseCommand):
                     "status": Listing.Status.ACTIVE,
                 },
             )
+            seed_bundle_pricing(listing)
             added += int(created)
         return added
 

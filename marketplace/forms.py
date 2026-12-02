@@ -113,6 +113,16 @@ class ListingCreateForm(forms.ModelForm):
         required=False, widget=forms.HiddenInput,
     )
     image_ids = forms.CharField(required=False, widget=forms.HiddenInput)
+    urgent_floor_choice = forms.ChoiceField(
+        required=False,
+        choices=[("10", "10%"), ("15", "15%"), ("20", "20%"),
+                 ("25", "25%"), ("custom", "Custom percentage")],
+        initial="20",
+    )
+    bundle_discount_speed = forms.ChoiceField(
+        choices=Listing.BundleDiscountSpeed.choices, required=False,
+        initial=Listing.BundleDiscountSpeed.MODERATE,
+    )
     fulfillment_option = forms.CharField(
         required=False,
         widget=forms.HiddenInput,
@@ -130,7 +140,7 @@ class ListingCreateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self._pricing_original = (
             tuple(getattr(self.instance, field) for field in
-                  ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "move_out_date", "sell_no_matter_what", "bundle_eligible", "bundle_discount_cap",
+                  ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "urgent_floor_percentage", "move_out_date", "sell_no_matter_what", "bundle_eligible", "bundle_discount_speed",
                    "status", "deadline_revision")) if self.instance.pk else None
         )
         self.fields["item_type"].widget = ItemTypeSelect(
@@ -139,6 +149,11 @@ class ListingCreateForm(forms.ModelForm):
         )
         self.fields["item_type"].label_from_instance = lambda kind: kind.item_type_name
         self.fields["item_type"].widget.choices = self.fields["item_type"].choices
+        if not self.is_bound and self.instance.urgent_floor_percentage is not None:
+            percentage = self.instance.urgent_floor_percentage
+            self.initial["urgent_floor_choice"] = (
+                str(int(percentage)) if percentage in (10, 15, 20, 25) else "custom"
+            )
         if not self.is_bound and self.instance.pk:
             self.initial["category"] = self.instance.item_type.category_id
             self.initial["match_choice"] = self.instance.valuation_metadata.get(
@@ -172,13 +187,18 @@ class ListingCreateForm(forms.ModelForm):
             "description",
             "minimum_price",
             "urgent_minimum_price",
+            "urgent_floor_percentage",
+            "urgent_floor_choice",
             "deadline_base_price",
             "move_out_date",
             "bundle_eligible",
-            "bundle_discount_cap",
+            "bundle_discount_speed",
             "sell_no_matter_what",
         ]
         widgets = {
+            "urgent_floor_percentage": forms.NumberInput(
+                attrs={"min": "0.01", "max": "100", "step": "0.01"}
+            ),
             "listing_price": forms.NumberInput(
                 attrs={"min": "0", "step": "0.01", "placeholder": "Enter your price"}
             ),
@@ -191,11 +211,11 @@ class ListingCreateForm(forms.ModelForm):
             "deadline_base_price": forms.NumberInput(
                 attrs={"min": "0.01", "step": "0.01", "placeholder": "Original listing price"}
             ),
-            "bundle_discount_cap": forms.NumberInput(
-                attrs={"min": "0", "step": "0.01", "placeholder": "Maximum bundle discount"}
-            ),
             "move_out_date": forms.DateInput(attrs={"type": "date"}),
         }
+
+    def clean_bundle_discount_speed(self):
+        return self.cleaned_data.get("bundle_discount_speed") or self.instance.bundle_discount_speed or Listing.BundleDiscountSpeed.MODERATE
 
     def clean_image_ids(self):
         raw_value = self.cleaned_data.get("image_ids", "")
@@ -297,6 +317,8 @@ class ListingCreateForm(forms.ModelForm):
             listing.benchmark_low = result["range_low"]
             listing.benchmark_high = result["range_high"]
             listing.valuation_metadata = {
+                **({"bundle_demo_pricing": listing.valuation_metadata["bundle_demo_pricing"]}
+                   if "bundle_demo_pricing" in listing.valuation_metadata else {}),
                 **{key: str(value) if isinstance(value, Decimal) else value
                    for key, value in result.items()},
                 "data_version": profile["sha256"],
@@ -304,6 +326,12 @@ class ListingCreateForm(forms.ModelForm):
                 "seller_chosen_price": str(listing.listing_price),
                 "semantic_match_choice": match_choice or "UNREVIEWED",
             }
+        if listing.sell_no_matter_what and listing.urgent_floor_percentage is not None:
+            from bundles.pricing import urgent_floor
+            listing.urgent_minimum_price = urgent_floor(
+                listing.original_listing_price or listing.listing_price,
+                listing.urgent_floor_percentage,
+            )
         if commit:
             self._save_listing_and_images(listing)
         return listing
@@ -317,7 +345,7 @@ class ListingCreateForm(forms.ModelForm):
                         if listing.pk else None)
             if previous is not None:
                 current = tuple(getattr(previous, field) for field in
-                                ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "move_out_date", "sell_no_matter_what", "bundle_eligible", "bundle_discount_cap",
+                                ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "urgent_floor_percentage", "move_out_date", "sell_no_matter_what", "bundle_eligible", "bundle_discount_speed",
                                  "status", "deadline_revision"))
                 if current != self._pricing_original:
                     raise ValidationError("This listing changed while you were editing. Reload it before saving.")
@@ -329,7 +357,7 @@ class ListingCreateForm(forms.ModelForm):
                 )
             changed = previous is not None and any(
                 getattr(previous, field) != getattr(listing, field)
-                for field in ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "move_out_date", "sell_no_matter_what")
+                for field in ("listing_price", "deadline_base_price", "minimum_price", "urgent_minimum_price", "urgent_floor_percentage", "move_out_date", "sell_no_matter_what")
             )
             publishing = previous is not None and previous.status == Listing.Status.DRAFT and listing.status == Listing.Status.ACTIVE
             active_schedule = (previous is not None and previous.deadline_start_date is not None
@@ -377,12 +405,28 @@ class ListingCreateForm(forms.ModelForm):
             self.add_error("match_choice", "Choose a valid item-type suggestion.")
         price = cleaned_data.get("listing_price")
         floor = cleaned_data.get("minimum_price")
-        bundle_cap = cleaned_data.get("bundle_discount_cap")
-        if bundle_cap is not None and bundle_cap < 0:
-            self.add_error("bundle_discount_cap", "Bundle discount limit cannot be negative.")
-        if bundle_cap is not None and bundle_cap > 0 and (not cleaned_data.get("bundle_eligible") or floor is None):
-            self.add_error("bundle_discount_cap", "Enable bundles and set a normal minimum price before allowing a discount.")
         urgent_floor = cleaned_data.get("urgent_minimum_price")
+        choice = cleaned_data.get("urgent_floor_choice")
+        percentage = cleaned_data.get("urgent_floor_percentage")
+        if not cleaned_data.get("bundle_eligible") and percentage is None and not choice:
+            percentage = self.instance.urgent_floor_percentage
+            urgent_floor = urgent_floor if urgent_floor is not None else self.instance.urgent_minimum_price
+            cleaned_data["urgent_floor_percentage"] = percentage
+            cleaned_data["urgent_minimum_price"] = urgent_floor
+        if choice and choice != "custom":
+            percentage = Decimal(choice)
+            cleaned_data["urgent_floor_percentage"] = percentage
+        if cleaned_data.get("sell_no_matter_what"):
+            if cleaned_data.get("bundle_eligible") and percentage is None and urgent_floor is None:
+                self.add_error("urgent_floor_percentage", "Choose your lowest automatic price percentage.")
+            if percentage is not None and 0 < percentage <= 100:
+                from bundles.pricing import urgent_floor as percentage_floor
+                original = self.instance.original_listing_price or price
+                if original is not None:
+                    urgent_floor = percentage_floor(original, percentage)
+                    cleaned_data["urgent_minimum_price"] = urgent_floor
+        if cleaned_data.get("bundle_eligible") and floor is None:
+            self.add_error("minimum_price", "Set a normal minimum price for bundle discounts.")
         entered_base = cleaned_data.get("deadline_base_price")
         if entered_base is not None and entered_base <= 0:
             self.add_error("deadline_base_price", "Enter a positive markdown base price.")
@@ -391,9 +435,9 @@ class ListingCreateForm(forms.ModelForm):
                 or (self.instance.listing_price if self.instance.pk else price))
         if base is not None and floor is not None and floor > base:
             self.add_error("deadline_base_price", "Markdown base price must be at least your Minimum Price.")
-        if urgent_floor is not None and (urgent_floor <= 0 or floor is not None and urgent_floor > floor):
+        if urgent_floor is not None and (urgent_floor <= 0 or percentage is None and floor is not None and urgent_floor > floor):
             self.add_error("urgent_minimum_price", "Enter a positive urgent minimum no higher than your normal minimum.")
-        if cleaned_data.get("sell_no_matter_what") and urgent_floor is None:
+        if cleaned_data.get("sell_no_matter_what") and cleaned_data.get("bundle_eligible") and urgent_floor is None:
             self.add_error("urgent_minimum_price", "Choose the lowest price you would accept for Sell no matter what.")
         if cleaned_data.get("sell_no_matter_what") and floor is None:
             self.add_error("minimum_price", "Set your normal minimum before enabling Sell no matter what.")

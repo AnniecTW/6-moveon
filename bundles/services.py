@@ -3,8 +3,8 @@ Bundle-tier generation service for the AI Bundle Builder.
 
 generate_bundle_tiers() classifies eligible listings, per requested
 ItemType, into Budget / Best Value / Premium tiers. It never decides a
-price - the bundle price is simply the sum of the chosen listings'
-listing_price (see bundles/views.py). If GEMINI_API_KEY isn't configured,
+price - deterministic bundle proposals are computed by bundles/pricing.py and
+shown by bundles/views.py. If GEMINI_API_KEY isn't configured,
 or the call fails/returns something unusable, it falls back to a plain
 price-based heuristic (cheapest/median/priciest) so the wizard always
 produces a usable bundle.

@@ -356,6 +356,9 @@ class BundleBuilderView(LoginRequiredMixin, View):
         bundle_items = list(
             bundle.bundle_items.select_related("listing__item_type", "listing__seller")
         )
+        for item in bundle_items:
+            item.proposed_bundle_price, item.discount_calculation = propose(item.listing)
+            item.bundle_savings = item.listing.listing_price - item.proposed_bundle_price
         current_by_type = {item.listing.item_type_id: item for item in bundle_items}
 
         categories = []
@@ -370,6 +373,9 @@ class BundleBuilderView(LoginRequiredMixin, View):
                 .exclude(seller=bundle.buyer)
                 .exclude(pk=current_item.listing_id if current_item else None)
             )
+            candidates = list(candidates.select_related("seller"))
+            for candidate in candidates:
+                candidate.proposed_bundle_price, _ = propose(candidate)
             categories.append(
                 {
                     "item_type_id": item_type_id,
@@ -382,6 +388,7 @@ class BundleBuilderView(LoginRequiredMixin, View):
         individual_total = sum(
             (item.listing.listing_price for item in bundle_items), start=0
         )
+        proposed_total = sum((item.proposed_bundle_price for item in bundle_items), start=0)
 
         context = {
             "bundle": bundle,
@@ -395,6 +402,8 @@ class BundleBuilderView(LoginRequiredMixin, View):
             "items_count": len(bundle_items),
             "minimum_items": MINIMUM_BUNDLE_ITEMS,
             "individual_total": individual_total,
+            "proposed_total": proposed_total,
+            "bundle_savings": individual_total - proposed_total,
         }
         return render(request, self.template_name, context)
 

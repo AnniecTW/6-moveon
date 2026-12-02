@@ -60,7 +60,9 @@ def can_start_schedule(listing, day, base_price):
     return (listing.status == Listing.Status.ACTIVE and listing.move_out_date
             and listing.move_out_date > day and listing.minimum_price is not None
             and base_price is not None and floor is not None
-            and Decimal("0") < floor <= listing.minimum_price <= base_price
+            and Decimal("0") < floor <= base_price
+            and listing.minimum_price <= base_price
+            and (listing.urgent_floor_percentage is not None or floor <= listing.minimum_price)
             and listing.listing_price > 0)
 
 

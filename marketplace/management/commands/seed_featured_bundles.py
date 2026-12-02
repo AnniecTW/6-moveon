@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from marketplace.featured import DEMO_USERNAME, SCENES
 from marketplace.models import ItemCategory, ItemType, Listing
+from marketplace.demo_bundle_pricing import seed_bundle_pricing
 
 
 class Command(BaseCommand):
@@ -34,7 +35,7 @@ class Command(BaseCommand):
                 item_type, _ = ItemType.objects.get_or_create(
                     category=category, item_type_name=spec["type"]
                 )
-                _, created = Listing.objects.get_or_create(
+                listing, created = Listing.objects.get_or_create(
                     seller=seller,
                     title=spec["title"],
                     defaults={
@@ -56,6 +57,7 @@ class Command(BaseCommand):
                         ),
                     },
                 )
+                seed_bundle_pricing(listing)
                 added += int(created)
         self.stdout.write(
             self.style.SUCCESS(

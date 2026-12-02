@@ -1,10 +1,12 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.signals import post_delete
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
@@ -152,6 +154,11 @@ class Listing(ValidatedSaveModel):
         MAXIMIZE_VALUE = "MAXIMIZE_VALUE", "Maximize Value"
         SELL_BEFORE_MOVE = "SELL_BEFORE_MOVE", "Sell Before I Move"
 
+    class BundleDiscountSpeed(models.TextChoices):
+        CONSERVATIVE = "CONSERVATIVE", "Conservative"
+        MODERATE = "MODERATE", "Moderate"
+        AGGRESSIVE = "AGGRESSIVE", "Aggressive"
+
     listing_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     MAX_IMAGES = 8
 
@@ -186,6 +193,11 @@ class Listing(ValidatedSaveModel):
         max_digits=8, decimal_places=2, null=True, blank=True
     )
     urgent_minimum_price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    original_listing_price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, editable=False)
+    urgent_floor_percentage = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(100)],
+    )
     deadline_base_price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     deadline_start_date = models.DateField(null=True, blank=True)
     deadline_end_date = models.DateField(null=True, blank=True)
@@ -197,7 +209,10 @@ class Listing(ValidatedSaveModel):
     deadline_below_floor_opt_in = models.BooleanField(default=False)
     deadline_revision = models.PositiveIntegerField(default=0)
     bundle_eligible = models.BooleanField(default=False)
-    bundle_discount_cap = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    bundle_discount_speed = models.CharField(
+        max_length=12, choices=BundleDiscountSpeed.choices,
+        default=BundleDiscountSpeed.MODERATE,
+    )
     sell_no_matter_what = models.BooleanField(default=False)
     fulfillment_option = models.CharField(max_length=20, choices=Fulfillment.choices)
     status = models.CharField(
@@ -210,6 +225,15 @@ class Listing(ValidatedSaveModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.original_listing_price is None:
+            self.original_listing_price = self.listing_price
+        elif not self._state.adding:
+            self.original_listing_price = type(self).objects.using(database_for(self)).filter(
+                pk=self.pk
+            ).values_list("original_listing_price", flat=True).first()
+        return super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()

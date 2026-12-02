@@ -242,7 +242,7 @@ class DeadlineWorkflowTests(TestCase):
         self.assertEqual(PriceRecommendation.objects.get(status="PENDING").recommended_price,
                          Decimal("88.75"))
 
-    def test_sell_no_matter_what_requires_seller_chosen_urgent_minimum(self):
+    def test_nonbundle_urgency_does_not_require_hidden_bundle_percentage(self):
         data = {
             "title": "Desk", "listing_price": "100.00", "condition": "GOOD",
             "item_type": str(self.listing.item_type_id),
@@ -253,8 +253,7 @@ class DeadlineWorkflowTests(TestCase):
             "pricing_decision": "EDITED", "image_ids": "",
         }
         form = ListingCreateForm(data=data, instance=self.listing, user=self.seller)
-        self.assertFalse(form.is_valid())
-        self.assertIn("urgent_minimum_price", form.errors)
+        self.assertTrue(form.is_valid(), form.errors)
 
     def test_unavailable_and_overdue_are_excluded(self):
         self.listing.status = Listing.Status.SOLD

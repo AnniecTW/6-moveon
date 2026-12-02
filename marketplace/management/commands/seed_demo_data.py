@@ -15,6 +15,7 @@ from marketplace.models import (
     Transaction,
 )
 from messaging.models import Conversation, Message
+from marketplace.demo_bundle_pricing import seed_bundle_pricing
 
 User = get_user_model()
 
@@ -207,6 +208,7 @@ class Command(BaseCommand):
                     else Listing.Status.ACTIVE,
                 },
             )
+            seed_bundle_pricing(listing)
             listings[title] = listing
         return listings
 
