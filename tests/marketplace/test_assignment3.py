@@ -191,7 +191,7 @@ class Assignment3Tests(TestCase):
             reverse("profile-listing-inquiry-data")
         ))
 
-        page = self.client.get(reverse("seller-listings"))
+        page = self.client.get(reverse("a4-charts"))
         self.assertContains(page, 'data-vega-spec="/vega-lite/earned-spent.json"')
         self.assertContains(page, 'data-vega-spec="/vega-lite/earned-spent-timeline.json"')
         self.assertContains(page, 'data-vega-spec="/vega-lite/listing-inquiries.json"')

@@ -12,7 +12,7 @@
     </div>
     <div class="listing-form-header-actions">
       <button class="button" type="submit" form="listing-form" name="action" value="draft">Save Draft</button>
-      <a class="form-close-button" href="{% url 'home' %}" aria-label="Close create listing">×</a>
+      <a class="form-close-button" href="{{ cancel_url }}" aria-label="Close create listing">×</a>
     </div>
   </header>
 
@@ -22,6 +22,7 @@
 
   <form id="listing-form" method="post" novalidate>
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{ cancel_url }}" />
     {{ form.pricing_decision }}
     {{ form.match_choice }}
     <div class="listing-form-grid">
@@ -242,7 +243,7 @@
 
     <div class="listing-form-footer">
       <div class="footer-secondary-actions">
-        <a class="button" href="{% url 'home' %}">Cancel</a>
+        <a class="button" href="{{ cancel_url }}">Cancel</a>
       </div>
       <span class="photo-uploading-message" data-photo-uploading hidden>Uploading photos…</span>
       <button class="button primary" type="submit" name="action" value="preview">Preview Listing <span aria-hidden="true">→</span></button>

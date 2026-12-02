@@ -50,7 +50,11 @@ def chart_page_access_required(view):
 @chart_page_access_required
 @require_GET
 def personal_charts(request):
-    return render(request, "marketplace/assignment_charts.html")
+    """The profile's Insights page (kept at /charts/)."""
+    from .views import _seller_profile  # views imports this module
+
+    return render(request, "marketplace/profile_insights.html",
+                  {"profile": _seller_profile(request.user)})
 
 
 def _render_png(request, spec_view, data_route):

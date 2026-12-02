@@ -87,7 +87,7 @@ class A5AccessTests(TestCase):
 
     def test_protected_navigation_and_currency_are_hidden_until_campus_access(self):
         protected_urls = [reverse(route) for route in (
-            "listing-create-url", "messages", "seller-listings", "a4-charts", "listing-report",
+            "listing-create-url", "messages", "profile", "listing-report",
         )] + [reverse("bundles:select_space")]
         for user in (None, self.unverified, self.student):
             if user:

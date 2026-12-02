@@ -1,0 +1,14 @@
+{% with page=request.resolver_match.url_name %}
+<nav class="profile-nav" aria-label="Profile pages" data-profile-nav>
+  <a{% if page == 'profile' %} aria-current="page"{% endif %} href="{% url 'profile' %}" data-dashboard-tab>Overview</a>
+  <a{% if page == 'a4-charts' %} aria-current="page"{% endif %} href="{% url 'a4-charts' %}">Insights</a>
+  <p class="profile-nav-group">Selling</p>
+  <a{% if page == 'seller-listings' %} aria-current="page"{% endif %} href="{% url 'seller-listings' %}" data-dashboard-tab>My Listings</a>
+  <a{% if page == 'seller-settings' %} aria-current="page"{% endif %} href="{% url 'seller-settings' %}" data-dashboard-tab>Settings</a>
+  <p class="profile-nav-group">Buying</p>
+  <a{% if page == 'buyer-pickups' %} aria-current="page"{% endif %} href="{% url 'buyer-pickups' %}" data-dashboard-tab>Active Pickups</a>
+  <a{% if page == 'buyer-bundles' %} aria-current="page"{% endif %} href="{% url 'buyer-bundles' %}" data-dashboard-tab>Saved Bundles</a>
+  <a{% if page == 'buyer-purchase-history' %} aria-current="page"{% endif %} href="{% url 'buyer-purchase-history' %}" data-dashboard-tab>Purchase History</a>
+  <a{% if page == 'buyer-watchlist' %} aria-current="page"{% endif %} href="{% url 'buyer-watchlist' %}" data-dashboard-tab>Watchlist</a>
+</nav>
+{% endwith %}

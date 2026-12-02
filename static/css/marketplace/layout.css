@@ -183,7 +183,7 @@
   border-radius: 12px;
   background: var(--canvas);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.8571rem;
   line-height: 1.4;
   box-shadow: 0 8px 24px #00000018;
   visibility: hidden;
@@ -202,13 +202,15 @@
   margin: 0;
   padding: 0 12px 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 .ai-search-status[hidden] {
   display: none;
 }
-.header-user { display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; font-size: 12px; }
-.header-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); }
+.header-user { display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; font-size: 0.8571rem; }
+.header-user { border-radius: 50%; }
+.header-user:hover .header-avatar, .header-user:focus-visible .header-avatar { background: var(--border); }
+.header-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--soft); }
 .hero {
   display: grid;
   grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
@@ -224,7 +226,7 @@
 }
 .tagline {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 1.3571rem;
   font-style: italic;
   margin: 14px 0 20px;
   color: var(--muted);
@@ -263,7 +265,7 @@
   font-weight: 500;
 }
 .steps span {
-  font-size: 12px;
+  font-size: 0.8571rem;
   color: var(--muted);
 }
 .toolbar,
@@ -305,7 +307,7 @@
   border-top: 1px solid var(--border);
   margin-top: 64px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 .site-footer .page {
   display: flex;
@@ -327,10 +329,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 760px) {
-  .page {
-    width: calc(100% - 32px);
-  }
+/* Tablets and phones: logo, then actions, then search, each on its own row. */
+@media (max-width: 900px) {
   .header-inner {
     flex-wrap: wrap;
     gap: 12px;
@@ -343,14 +343,18 @@
     flex-basis: 100%;
     order: 3;
   }
-  .header-user > span:last-child { display: none; }
+}
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 32px);
+  }
   .hero {
     grid-template-columns: 1fr;
     padding-block: 32px;
     gap: 32px;
   }
   .bundle-promo h1 {
-    font-size: 44px;
+    font-size: 3.1429rem;
   }
   .listing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -360,7 +364,7 @@
     gap: 8px;
   }
   .sort-label {
-    font-size: 12px;
+    font-size: 0.8571rem;
   }
   .site-footer .page {
     flex-direction: column;

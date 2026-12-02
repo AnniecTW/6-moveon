@@ -136,7 +136,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .wizard-step__badge {
@@ -148,7 +148,7 @@
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .wizard-step.is-active {
@@ -179,7 +179,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 14px;
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .wizard-message--error {
@@ -208,12 +208,12 @@
 
 .wizard-panel h1,
 .wizard-heading {
-  font-size: 26px;
+  font-size: 1.8571rem;
   margin-bottom: 8px;
 }
 
 .wizard-sidebar h2 {
-  font-size: 18px;
+  font-size: 1.2857rem;
   margin-bottom: 12px;
 }
 
@@ -281,7 +281,7 @@
 
 .wizard-chosen-space span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .category-grid {
@@ -340,7 +340,7 @@
 }
 
 .bundle-start-dialog h2 {
-  font-size: 24px;
+  font-size: 1.7143rem;
   margin: 8px 0 16px;
   padding-right: 25px;
 }
@@ -389,7 +389,7 @@
   gap: 6px;
   border-radius: 999px;
   padding: 4px 12px;
-  font-size: 11px;
+  font-size: 0.7857rem;
   font-weight: 500;
   margin-bottom: 10px;
 }
@@ -473,7 +473,7 @@
 }
 
 .swap-candidate__info h4 {
-  font-size: 13px;
+  font-size: 0.9286rem;
   font-weight: 500;
   margin: 0 0 2px;
   overflow: hidden;
@@ -486,7 +486,7 @@
 }
 
 .swap-candidate__price strong {
-  font-size: 14px;
+  font-size: 1rem;
   font-family: var(--serif);
   font-weight: 500;
 }
@@ -504,7 +504,7 @@
 .wizard-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .wizard-table th,
@@ -515,6 +515,6 @@
 }
 
 .wizard-total {
-  font-size: 20px;
+  font-size: 1.4286rem;
   font-family: var(--serif);
 }

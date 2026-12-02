@@ -1,62 +1,18 @@
 {% extends "marketplace/base.html" %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/marketplace/seller.css' %}?v=vega1" />{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/marketplace/seller.css' %}?v=type-16d" />{% endblock %}
 {% block listing_content %}
 <div class="seller-dashboard buyer-dashboard">
   <div class="seller-layout">
-    {% include "marketplace/partials/_profile_sidebar.html" %}
+    <div class="profile-rail">
+      {% include "marketplace/partials/_profile_sidebar.html" %}
+      {% include "marketplace/partials/_profile_nav.html" %}
+    </div>
     <section id="dashboard-content" class="seller-main" aria-labelledby="profile-title" data-dashboard-content tabindex="-1">
-      <header class="seller-heading">
-        <p class="eyebrow">My profile</p>
-        <h1 id="profile-title">Good afternoon, {{ profile.name }}!</h1>
-        <p class="seller-subtitle">Manage your listings and purchases in one place.</p>
-      </header>
-
-      <div class="profile-summary-heading"><h2>Actions Needed - Items Sold</h2></div>
-      <section class="action-metrics seller-kpis" aria-label="Actions needed for items sold">
-        <article{% if unanswered_inquiries > 0 %} class="action-metric-alert"{% endif %}><span class="kpi-icon" aria-hidden="true">!</span><strong>{{ unanswered_inquiries }}</strong><span>Unanswered inquiries</span></article>
-        <article{% if reserved_count > 0 %} class="action-metric-alert"{% endif %}><span class="kpi-icon" aria-hidden="true">&#9670;</span><strong>{{ reserved_count }}</strong><span>Reserved items awaiting completion</span></article>
-      </section>
-
-      <div class="profile-summary-heading"><h2>Actions Needed - Items Purchased</h2></div>
-      <section class="action-metrics seller-kpis" aria-label="Actions needed for items purchased">
-        <article{% if buyer_unanswered_inquiries > 0 %} class="action-metric-alert"{% endif %}><span class="kpi-icon" aria-hidden="true">!</span><strong>{{ buyer_unanswered_inquiries }}</strong><span>Unanswered inquiries</span></article>
-        <article{% if buyer_summary.pending_pickups > 0 %} class="action-metric-alert"{% endif %}><span class="kpi-icon" aria-hidden="true">&#9679;</span><strong>{{ buyer_summary.pending_pickups }}</strong><span>Upcoming pickups</span></article>
-      </section>
-
-      <div class="profile-summary-heading"><h2>Marketplace Summary</h2></div>
-      <section class="buyer-summary profile-financial-chart" aria-label="Money in and money out">
-        <article class="buyer-spending-card">
-          <header class="buyer-chart-header"><div><h3>Total Earned vs. Total Spent</h3><p>Completed sales and non-cancelled purchases.</p></div></header>
-          <section class="profile-chart-half" aria-label="Earned and spent totals">
-            <h4>Totals</h4>
-            <div class="profile-vega-chart" data-vega-spec="{% url 'vega-earned-spent-spec' %}" role="img" aria-label="Bar chart comparing total earned and total spent"></div>
-          </section>
-          <section class="profile-chart-half" aria-label="Earned and spent over time">
-            <h4>Over time</h4>
-            <div class="profile-vega-chart" data-vega-spec="{% url 'vega-earned-spent-timeline-spec' %}" role="img" aria-label="Line chart comparing cumulative earned and spent over time"></div>
-          </section>
-        </article>
-      </section>
-
-      <div class="profile-summary-heading"><h2>Listing Summary</h2></div>
-      <section class="seller-kpis profile-listing-summary" aria-label="Listing summary">
-        <article><span class="kpi-icon" aria-hidden="true">&#9638;</span><strong>{{ active_count }}</strong><span>Active listings</span></article>
-        <article><span class="kpi-icon" aria-hidden="true">&#10003;</span><strong>{{ sold_count }}</strong><span>Sold items</span></article>
-        <article><span class="kpi-icon" aria-hidden="true">&#9675;</span><strong>{{ inquiries }}</strong><span>Total inquiries</span></article>
-      </section>
-
-      <article class="listing-inquiry-card" aria-labelledby="listing-inquiry-title">
-        <header><div><h3 id="listing-inquiry-title">Top Listings by Inquiries</h3><p>Conversations split by whether you have replied.</p></div></header>
-        <figure class="listing-inquiry-chart">
-          <div class="profile-vega-chart" data-vega-spec="{% url 'vega-listing-inquiries-spec' %}" role="img" aria-label="Stacked bars of answered and unanswered inquiries for your top listings"></div>
-          <figcaption class="sr-only">Your six non-sold listings with the most conversations.</figcaption>
-        </figure>
-      </article>
-      {% include "marketplace/partials/_profile_tabs.html" %}
+      {% block profile_heading %}<h1 id="profile-title" class="sr-only">My profile</h1>{% endblock %}
       {% block profile_content %}{% endblock %}
     </section>
   </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script type="module" src="{% static 'js/marketplace.js' %}?v=shared-header-1"></script><script type="module" src="{% static 'js/marketplace/vega-charts.js' %}?v=a4-2"></script>{% endblock %}
+{% block extra_scripts %}<script type="module" src="{% static 'js/marketplace.js' %}?v=profile-nav-2"></script>{% endblock %}

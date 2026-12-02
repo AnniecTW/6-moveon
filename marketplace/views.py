@@ -6,7 +6,7 @@ from django.db.models import Count, F, Q, Sum
 from messaging.models import Conversation
 from bundles.models import Bundle
 
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -354,7 +354,19 @@ class ListingFormContextMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["initial_photos"] = context["form"].selected_images_for_display()
+        context["cancel_url"] = self.cancel_url()
         return context
+
+    def cancel_url(self):
+        """Where Cancel goes: the page the seller came from, or home."""
+        request = self.request
+        for target in (request.POST.get("next"), request.GET.get("next"),
+                       request.META.get("HTTP_REFERER")):
+            if (target and url_has_allowed_host_and_scheme(
+                    target, {request.get_host()}, require_https=request.is_secure())
+                    and urlsplit(target).path != request.path):
+                return target
+        return reverse("home")
 
     def get_success_url(self):
         if self.request.POST.get("action") == "preview":
@@ -1118,6 +1130,12 @@ def _buyer_watchlist_context(user):
         }
     )
     return context
+
+
+@login_required
+def profile_overview_view(request):
+    """Profile landing page: what needs attention, plus listing counts."""
+    return render(request, "marketplace/profile_overview.html", _buyer_pickups_context(request.user))
 
 
 @login_required
