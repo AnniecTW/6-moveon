@@ -10,7 +10,7 @@
     />
     <title>{% block title %}MoveOn{% endblock %}</title>
     <link rel="icon" href="{% static 'img/favicon.svg' %}?v=3" type="image/svg+xml" />
-    <link rel="stylesheet" href="{% static 'css/marketplace.css' %}?v=report-1" />
+    <link rel="stylesheet" href="{% static 'css/marketplace.css' %}?v=privacy-2" />
     <link rel="stylesheet" href="{% static 'css/bundles/wizard.css' %}" />
     {% block extra_head %}{% endblock %}
   </head>
@@ -29,7 +29,7 @@
       <div class="page">
         <p>MoveOn — a fresh start at a fair price.</p>
         <p>Curated secondhand furniture, built for move-in season.</p>
-        {% if campus_access %}<p><a href="{% url 'listing-report' %}">Listing reports &amp; exports</a></p>{% endif %}
+        <p><a href="{% url 'privacy' %}">Privacy</a>{% if campus_access %} · <a href="{% url 'listing-report' %}">Listing reports &amp; exports</a>{% endif %}</p>
       </div>
     </footer>
     {% endblock %}

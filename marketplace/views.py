@@ -220,6 +220,10 @@ class CampusPasswordResetConfirmView(PasswordResetConfirmView):
         return context
 
 
+def privacy_view(request):
+    return render(request, "marketplace/privacy.html")
+
+
 def password_reset_done_view(request):
     return render(request, "marketplace/account.html", _account_context(request, auth_mode="reset_sent"))
 

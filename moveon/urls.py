@@ -49,6 +49,7 @@ urlpatterns = [
     path("account/google/", oauth.google_login, name="account_google"),
     path("accounts/google/login/", oauth.google_login, name="google_login"),
     path("accounts/google/login/callback/", oauth.google_callback, name="google_callback"),
+    path("privacy/", views.privacy_view, name="privacy"),
     path("admin/", admin.site.urls),
     path("", include("marketplace.urls")),
     path("bundles/", include("bundles.urls")),
