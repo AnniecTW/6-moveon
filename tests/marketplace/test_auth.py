@@ -2,6 +2,7 @@ import re
 import io
 from contextlib import redirect_stdout
 from datetime import timedelta
+from smtplib import SMTPAuthenticationError
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -239,6 +240,26 @@ class AccountTests(TestCase):
         self.assertContains(self.client.get(reverse("account_verify")), "could not accept")
         from marketplace.models import EmailVerification
         self.assertFalse(EmailVerification.objects.exists())
+
+    def test_mail_failure_log_keeps_private_details_out(self):
+        error = SMTPAuthenticationError(535, b"rejected newstudent@illinois.edu app-password")
+        with (
+            patch("marketplace.email_verification.send_mail", side_effect=error) as send,
+            self.assertLogs("marketplace.email_verification", "ERROR") as logs,
+        ):
+            self.client.post(reverse("account"), self.signup_data())
+        output = "\n".join(logs.output)
+        self.assertIn("SMTPAuthenticationError (SMTP code: 535)", output)
+        code = re.search(r"\b\d{6}\b", send.call_args.args[1]).group()
+        for private in (code, "newstudent@illinois.edu", "app-password"):
+            self.assertNotIn(private, output)
+
+    def test_unaccepted_mail_is_logged(self):
+        with (
+            patch("marketplace.email_verification.send_mail", return_value=0),
+            self.assertLogs("marketplace.email_verification", "ERROR"),
+        ):
+            self.client.post(reverse("account"), self.signup_data())
 
 
 

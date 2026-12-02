@@ -145,7 +145,7 @@ mock preview, backups, production configuration and optional manual checks.
 Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the target environment,
 and register callback URLs matching the actual host and port. The local setup
 above uses `http://127.0.0.1:8000/accounts/google/login/callback/`; the production
-callback is `https://moveonbochen.pythonanywhere.com/accounts/google/login/callback/`.
+callback is `https://moveonmarketplace.pythonanywhere.com/accounts/google/login/callback/`.
 
 ## Current access rules
 

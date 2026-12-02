@@ -7,12 +7,10 @@ from messaging.models import Conversation
 from bundles.models import Bundle
 
 from urllib.parse import urlencode
-from urllib.parse import urlparse
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.cache import cache
-from django.core.validators import URLValidator
 from django.http import HttpResponse, JsonResponse
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -552,11 +550,8 @@ LISTING_IMAGE_FORMATS = {
 @require_POST
 def listing_image_upload(request):
     uploaded_file = request.FILES.get("file")
-    external_url = request.POST.get("url", "").strip()
-    if (uploaded_file is None) == (not external_url):
-        return JsonResponse(
-            {"error": "Provide either an image file or an image URL."}, status=400
-        )
+    if uploaded_file is None:
+        return JsonResponse({"error": "Choose an image file to upload."}, status=400)
 
     pending_image = ListingImage(listing=None, uploaded_by=request.user)
     database = database_for(pending_image)
@@ -571,37 +566,26 @@ def listing_image_upload(request):
             status=400,
         )
 
-    if uploaded_file is not None:
-        if uploaded_file.size == 0 or uploaded_file.size > MAX_LISTING_IMAGE_BYTES:
-            return JsonResponse(
-                {"error": "Choose an image that is 5MB or smaller."}, status=400
-            )
-        try:
-            uploaded_file.seek(0)
-            with Image.open(uploaded_file) as image:
-                image.verify()
-                image_format = image.format
-        except (Image.DecompressionBombError, OSError, UnidentifiedImageError, ValueError):
-            return JsonResponse(
-                {"error": "The file is not a valid image."}, status=400
-            )
-        if image_format not in LISTING_IMAGE_FORMATS:
-            return JsonResponse(
-                {"error": "Use a JPEG, PNG, or WebP image."}, status=400
-            )
+    if uploaded_file.size == 0 or uploaded_file.size > MAX_LISTING_IMAGE_BYTES:
+        return JsonResponse(
+            {"error": "Choose an image that is 5MB or smaller."}, status=400
+        )
+    try:
         uploaded_file.seek(0)
-        uploaded_file.name = f"{uuid4().hex}.{LISTING_IMAGE_FORMATS[image_format]}"
-        pending_image.image = uploaded_file
-    else:
-        try:
-            URLValidator()(external_url)
-        except DjangoValidationError:
-            return JsonResponse({"error": "Enter a valid image URL."}, status=400)
-        if urlparse(external_url).scheme not in {"http", "https"}:
-            return JsonResponse(
-                {"error": "Image URLs must use HTTP or HTTPS."}, status=400
-            )
-        pending_image.external_url = external_url
+        with Image.open(uploaded_file) as image:
+            image.verify()
+            image_format = image.format
+    except (Image.DecompressionBombError, OSError, UnidentifiedImageError, ValueError):
+        return JsonResponse(
+            {"error": "The file is not a valid image."}, status=400
+        )
+    if image_format not in LISTING_IMAGE_FORMATS:
+        return JsonResponse(
+            {"error": "Use a JPEG, PNG, or WebP image."}, status=400
+        )
+    uploaded_file.seek(0)
+    uploaded_file.name = f"{uuid4().hex}.{LISTING_IMAGE_FORMATS[image_format]}"
+    pending_image.image = uploaded_file
 
     pending_image.save(using=database)
     return JsonResponse({"id": pending_image.pk, "url": pending_image.url}, status=201)

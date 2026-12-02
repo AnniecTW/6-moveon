@@ -138,6 +138,12 @@
     schedule();
   });
   itemType?.addEventListener("change", () => {
+    // Choosing an item type first fills in its category.
+    const typeCategory = itemType.selectedOptions[0]?.dataset.categoryId;
+    if (!category.value && typeCategory) {
+      category.value = typeCategory;
+      category.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     if (!selecting) {
       manualCategory = category.value;
       manualItemType = itemType.value;
@@ -149,6 +155,13 @@
     if (!choice.value.startsWith("TYPE:") ||
         choice.value !== `TYPE:${event.detail.itemTypeId}`) return;
     const result = event.detail.result;
+    const typeName = itemType.selectedOptions[0]?.textContent || "item type";
+    if (result?.warning) {
+      // The Price section already shows this warning.
+      priceResult.hidden = true;
+      status.textContent = `Selected ${typeName}. See the price reference in the Price section.`;
+      return;
+    }
     priceResult.hidden = false;
     priceResult.classList.toggle("is-limited", Boolean(result?.warning));
     if (result?.suggested_listing_price) {

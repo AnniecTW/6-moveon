@@ -122,20 +122,12 @@ class ListingImageUploadTests(ListingImageTestMixin, TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("valid image", response.json()["error"])
 
-    def test_valid_external_url_is_saved_without_fetching(self):
-        external_url = "https://images.example.invalid/item.webp"
-        response = self.client.post(self.url, {"url": external_url})
-
-        self.assertEqual(response.status_code, 201)
-        image = ListingImage.objects.get()
-        self.assertEqual(image.external_url, external_url)
-        self.assertEqual(image.url, external_url)
-
-    def test_invalid_external_url_is_rejected(self):
-        response = self.client.post(self.url, {"url": "ftp://example.invalid/item.jpg"})
+    def test_photo_url_is_no_longer_accepted(self):
+        response = self.client.post(self.url, {"url": "https://images.example.invalid/item.webp"})
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("HTTP or HTTPS", response.json()["error"])
+        self.assertIn("image file", response.json()["error"])
+        self.assertFalse(ListingImage.objects.exists())
 
     def test_unauthenticated_upload_is_rejected(self):
         self.client.logout()

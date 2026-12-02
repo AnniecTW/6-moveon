@@ -13,7 +13,6 @@
   const warning = document.querySelector("[data-price-warning]");
   const warningText = warning?.querySelector("[data-price-warning-text]");
   const fullLabel = card?.querySelector(".ai-label-full");
-  const mediumLabel = card?.querySelector(".ai-label-medium");
   const screenReaderLabel = card?.querySelector(".sr-only");
   const decline = document.querySelector("[data-decline-price]");
   let current = null;
@@ -53,7 +52,6 @@
     button.dataset.rangeMidpoint = result.suggested_listing_price;
     const label = result.warning ? "Limited price reference" : "Observed-price recommendation";
     fullLabel.textContent = label;
-    mediumLabel.textContent = result.warning ? "Limited guide" : "Price guide";
     screenReaderLabel.textContent = label;
     button.setAttribute("aria-label", `Use ${label.toLowerCase()} of $${result.suggested_listing_price}`);
     const basis = result.method === "TYPE_MEDIAN_UNADJUSTED" ? " · all conditions" : "";
@@ -75,7 +73,7 @@
     decline.hidden = true;
     decline.textContent = "No thanks, I’ll set my price";
     if (!itemType?.value) {
-      explanation.textContent = "Choose an item type for a price guide.";
+      explanation.textContent = "Select a category and item type to see a suggested price.";
       publish(null, explanation.textContent);
       return;
     }
