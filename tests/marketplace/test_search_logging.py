@@ -4,6 +4,7 @@ import requests
 from django.db import DatabaseError
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from google.api_core.exceptions import DeadlineExceeded, TooManyRequests
 
 from marketplace import search_semantic
@@ -29,6 +30,10 @@ class SearchFixtures(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.seller = User.objects.create_user(username="log-seller", email="log-seller@example.com")
+        # AI search needs a signed-in campus user.
+        cls.searcher = User.objects.create_user(
+            username="searcher", email="searcher@illinois.edu",
+            email_verified=True, email_verified_at=timezone.now())
         kind = ItemType.objects.create(
             category=ItemCategory.objects.create(category_name="Furniture"), item_type_name="Lamp",
         )
@@ -43,6 +48,8 @@ class SearchFixtures(TestCase):
         )
 
     def search(self, query="bedroom lamp", mode="ai", **params):
+        if mode == "ai":
+            self.client.force_login(self.searcher)
         return self.client.get(reverse("home"), {"q": query, "search_mode": mode, **params})
 
 
@@ -64,7 +71,7 @@ class RecordedSearchTests(SearchFixtures):
         self.assertIsNotNone(log.llm_ms)
         self.assertIsNotNone(log.embedding_ms)
         self.assertGreaterEqual(log.total_ms, log.embedding_ms)
-        self.assertIsNone(log.user)
+        self.assertEqual(log.user, self.searcher)
         self.assertFalse(log.is_simulated)
 
     def test_rate_limited_ranking_records_the_error_code(self, retrieve, post):

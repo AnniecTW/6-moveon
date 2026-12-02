@@ -54,13 +54,14 @@ urlpatterns = [
     path("", include("marketplace.urls")),
     path("bundles/", include("bundles.urls")),
     path("listings/manual/", views.listing_manual_view, name="listing_manual"),
-    path("listings/render/", views.listing_render_view, name="listing_render"),
+    # Assignment demo routes for the different view styles; keyword search only.
+    path("listings/render/", views.listing_render_view, {"ai_search": False}, name="listing_render"),
     path(
         "listings/cbv-base/", views.ListingBaseView.as_view(), name="listing_cbv_base"
     ),
     path(
         "listings/cbv-generic/",
-        views.ListingListView.as_view(),
+        views.ListingListView.as_view(ai_search=False),
         name="listing_cbv_generic",
     ),
 ]

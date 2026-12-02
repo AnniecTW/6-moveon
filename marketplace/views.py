@@ -240,16 +240,17 @@ def account_logout_view(request):
 def listing_manual_view(request):
     template = loader.get_template("marketplace/listing_list.html")
     return HttpResponse(
-        template.render(browse_context(request, use_local_llm=True), request)
+        template.render(browse_context(request, use_local_llm=False), request)
     )
 
 
 # 2. FBV (render shortcut)
-def listing_render_view(request):
+def listing_render_view(request, ai_search=True):
+    # The home page offers AI search; the /listings/render/ demo route is keyword-only.
     return render(
         request,
         "marketplace/listing_list.html",
-        browse_context(request, use_local_llm=True),
+        browse_context(request, use_local_llm=ai_search),
     )
 
 
@@ -259,7 +260,7 @@ class ListingBaseView(View):
         return render(
             request,
             "marketplace/listing_list.html",
-            browse_context(request, use_local_llm=True),
+            browse_context(request, use_local_llm=False),
         )
 
 
@@ -268,9 +269,10 @@ class ListingListView(ListView):  # Naming Pattern: <Model><Purpose>View
     model = Listing
     template_name = "marketplace/listing_list.html"
     context_object_name = "listings"
+    ai_search = True  # The /listings/cbv-generic/ demo route turns this off.
 
     def get_queryset(self):
-        self.browse = browse_context(self.request, use_local_llm=True)
+        self.browse = browse_context(self.request, use_local_llm=self.ai_search)
         return self.browse["listings"]
 
     def get_context_data(self, **kwargs):

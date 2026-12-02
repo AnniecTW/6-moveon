@@ -4,6 +4,7 @@ import logging
 from time import perf_counter
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import DatabaseError
 from django.db.models import Q, Count
 from .auth_backend import has_campus_access
@@ -129,7 +130,30 @@ AI_SEARCH_STATUS = {
                    "adjust your filters.", False),
     "unavailable": ("AI search is unavailable right now.",
                     "Turn off AI search to use keyword search, or try again in a minute.", True),
+    "sign_in_required": ("Showing keyword results.",
+                         "Log in with your campus account to use AI search.", False),
+    "rate_limited": ("Showing keyword results.",
+                     "You've run a lot of AI searches. Try again in a few minutes.", False),
 }
+
+# Each AI search calls hosted models, so it needs campus sign-in and has a per-user limit.
+MAX_AI_SEARCHES_PER_WINDOW = 20
+AI_SEARCH_WINDOW_SECONDS = 600
+
+
+def _ai_search_blocked(request):
+    """Return why this AI search can't run, or "" if it can."""
+    if not (request.user.is_authenticated and has_campus_access(request.user)):
+        return "sign_in_required"
+    key = f"ai-search-count:{request.user.pk}"
+    if cache.add(key, 1, timeout=AI_SEARCH_WINDOW_SECONDS):
+        return ""
+    try:
+        count = cache.incr(key)
+    except ValueError:  # The window expired between add() and incr().
+        cache.set(key, 1, timeout=AI_SEARCH_WINDOW_SECONDS)
+        count = 1
+    return "rate_limited" if count > MAX_AI_SEARCHES_PER_WINDOW else ""
 
 
 def _ai_search_status(search_state, semantic_only):
@@ -159,7 +183,13 @@ def browse_context(request, use_local_llm=False, record=True):
     # Retrieval-side analytics: candidate counts, embedding time, usage and errors.
     search_metrics = {}
     query = form.cleaned_data.get("q", "").strip() if form.is_valid() else ""
-    if use_local_llm and search_mode == "ai" and query:
+    blocked = ""
+    if use_local_llm and search_mode == "ai" and query and form.is_valid():
+        blocked = _ai_search_blocked(request)
+    if blocked:
+        # Keep the keyword results and explain why AI search didn't run.
+        search_state = blocked
+    elif use_local_llm and search_mode == "ai" and query:
         if form.is_valid():
             listings = []
             search_state = "no_results"
