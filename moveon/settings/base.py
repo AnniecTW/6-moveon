@@ -35,6 +35,9 @@ ALLOWED_HOSTS = []
 # analysis. The Bundle Builder falls back to a heuristic when blank; image
 # analysis is unavailable until this key is configured.
 GEMINI_API_KEY = "" if is_a5_preview_settings() else env("GEMINI_API_KEY", default="")
+# Optional: checks uploaded listing and message images with Cloud Vision
+# SafeSearch. Uploads are not checked while this is blank.
+GOOGLE_VISION_API_KEY = "" if is_a5_preview_settings() else env("GOOGLE_VISION_API_KEY", default="")
 LOCAL_LLM_MODEL_ID = env(
     "LOCAL_LLM_MODEL_ID", default="meta-llama/Llama-3.2-3B-Instruct"
 )

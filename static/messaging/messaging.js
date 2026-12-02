@@ -576,8 +576,8 @@
         alert('"' + file.name + '" is larger than 10MB and was skipped.');
         continue;
       }
-      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-        alert("Choose a JPEG, PNG, WebP, or GIF image.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Choose a JPEG, PNG or WebP image.");
         continue;
       }
       const att = { id: crypto.randomUUID(), convId, file, url: URL.createObjectURL(file), status: "uploading", uploadedId: null };

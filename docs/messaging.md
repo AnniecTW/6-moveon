@@ -51,9 +51,11 @@ are not linked automatically by email; users can connect Google in Settings.
 - API route templates are passed from Django to JavaScript. Draft text and
   pending attachments stay per conversation in browser memory for the tab.
   Stable client request UUIDs make retries idempotent.
-- A message can contain text or up to three JPEG, PNG, WebP, or GIF images, each
-  at most 10 MiB. When composed together, images are saved first as one
-  message, then text as a second message. An upload in progress or in error
+- A message can contain text or up to three JPEG, PNG or WebP still images, each
+  at most 10 MiB. Uploads are re-encoded to remove metadata and, when
+  `GOOGLE_VISION_API_KEY` is set, checked with Cloud Vision SafeSearch.
+  When composed together, images are saved first as one message, then text
+  as a second message. An upload in progress or in error
   blocks the incomplete send.
 - Images are stored under private `MEDIA_ROOT` and retrieved through the
   participant-checked attachment endpoint. Clicking a chat image opens a
