@@ -21,7 +21,7 @@
 
 .report-form h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 1.4286rem;
 }
 
 .report-reasons {
@@ -35,7 +35,7 @@
 .report-reasons legend {
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .report-option {
@@ -45,7 +45,7 @@
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 9px 12px;
-  font-size: 14px;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -54,7 +54,7 @@
 }
 
 .report-details-label {
-  font-size: 13px;
+  font-size: 0.9286rem;
   font-weight: 600;
 }
 
@@ -69,7 +69,7 @@
   border-radius: 7px;
   padding: 9px 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: 1rem;
   resize: vertical;
 }
 
@@ -77,7 +77,7 @@
   min-height: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .report-status:empty {
@@ -101,7 +101,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.8571rem;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -125,7 +125,7 @@
 .legal-page { max-width: 720px; margin: 36px auto 0; line-height: 1.6; }
 .legal-page p { margin: 0 0 10px; }
 .legal-page h1 { margin: 4px 0 12px; }
-.legal-page h2 { margin: 28px 0 8px; font-size: 20px; }
+.legal-page h2 { margin: 28px 0 8px; font-size: 1.4286rem; }
 .legal-page ul { padding-left: 20px; }
 .legal-page li + li { margin-top: 6px; }
-.legal-eyebrow { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.legal-eyebrow { margin: 0; color: var(--muted); font-size: 0.8571rem; letter-spacing: .08em; text-transform: uppercase; }

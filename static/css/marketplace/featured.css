@@ -9,13 +9,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .bundle-promo h1 {
-  font-size: clamp(42px, 4.5vw, 62px);
+  font-size: clamp(3rem, 4.5vw, 4.4286rem);
   font-weight: 500;
   line-height: 1.02;
 }
 .card-content h3 {
   font-family: var(--serif);
-  font-size: 23px;
+  font-size: 1.6429rem;
   line-height: 1.15;
 }
 .prices {
@@ -23,7 +23,7 @@ body {
   gap: 8px;
 }
 .prices strong {
-  font-size: 25px;
+  font-size: 1.7857rem;
   font-weight: 600;
 }
 .discount-tag {
@@ -31,7 +31,7 @@ body {
   border-radius: 30px;
   padding: 3px 8px;
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 0.7857rem;
   font-weight: 600;
   background: #efe7d7;
   color: #836a43;
@@ -90,7 +90,7 @@ body {
   right: -1px;
   min-width: 17px;
   padding-inline: 4px;
-  font-size: 10px;
+  font-size: 0.7857rem;
 }
 .header-dialog {
   border: 1px solid var(--border);
@@ -136,7 +136,7 @@ body {
 }
 .slide-title {
   max-width: 48%;
-  font-size: 10px;
+  font-size: 0.7857rem;
   top: 14px;
   left: 14px;
   z-index: 2;
@@ -153,7 +153,7 @@ body {
 }
 .bundle-summary dl {
   margin: 0;
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 .bundle-summary dl > div {
   display: flex;
@@ -176,7 +176,7 @@ body {
 }
 .bundle-summary .bundle-total {
   font-family: var(--sans);
-  font-size: 24px;
+  font-size: 1.7143rem;
   font-weight: 600;
 }
 /* Leave hotspot wrappers outside a stacking context so every price can sit
@@ -260,13 +260,13 @@ body {
 .hotspot-price del {
   color: #a34236;
   font-family: var(--sans);
-  font-size: clamp(16px, 1.8vw, 21px);
+  font-size: clamp(1.1429rem, 1.8vw, 1.5rem);
   font-weight: 500;
 }
 .hotspot-price strong {
   color: #333127;
   font-family: var(--sans);
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(1.7143rem, 2.6vw, 2.2857rem);
   font-weight: 600;
 }
 .scene-hint {
@@ -277,7 +277,7 @@ body {
   color: #615b50;
   padding: 3px 9px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 0.7857rem;
   pointer-events: none;
 }
 .listing-preview {
@@ -299,7 +299,7 @@ body {
   width: 30px;
   height: 30px;
   background: var(--surface);
-  font-size: 21px;
+  font-size: 1.5rem;
 }
 .preview-card:hover {
   transform: none;
@@ -315,7 +315,7 @@ body {
   margin-top: 12px;
   padding: 7px 12px;
   min-height: 36px;
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 .preview-card .prices {
   margin-block: 8px;
@@ -345,7 +345,7 @@ body {
   .header-actions .button {
     min-height: 36px;
     padding: 6px 12px;
-    font-size: 12px;
+    font-size: 0.8571rem;
   }
 }
 @media (max-width: 760px) {
@@ -359,7 +359,7 @@ body {
     min-height: 36px;
     padding: 8px;
     margin-right: 0;
-    font-size: 11px;
+    font-size: 0.7857rem;
   }
   .sell-button svg,
   .header-bundle-link svg {
@@ -377,14 +377,14 @@ body {
     padding: 10px;
   }
   .bundle-summary dl {
-    font-size: 10px;
+    font-size: 0.7857rem;
   }
   .bundle-summary dl > div {
     gap: 5px;
     margin-bottom: 4px;
   }
   .bundle-summary .bundle-total {
-    font-size: 21px;
+    font-size: 1.5rem;
   }
 }
 @media (max-width: 430px) {
@@ -408,13 +408,13 @@ body {
     width: 158px;
   }
   .bundle-summary .discount-tag {
-    font-size: 9px;
+    font-size: 0.7857rem;
     padding-inline: 5px;
   }
   .hotspot-price strong {
-    font-size: 28px;
+    font-size: 2rem;
   }
   .scene-hint {
-    font-size: 9px;
+    font-size: 0.7857rem;
   }
 }

@@ -21,7 +21,7 @@
   padding: 10px 14px;
   background: #f1f6ef;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .listing-preview-banner p {
@@ -66,11 +66,11 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .back-link span {
-  font-size: 22px;
+  font-size: 1.5714rem;
   line-height: 0.7;
 }
 
@@ -85,16 +85,16 @@
   border: 0;
   background: transparent;
   padding: 7px 0;
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .icon-action:first-child {
-  font-size: 24px;
+  font-size: 1.7143rem;
   line-height: 1;
 }
 
 .icon-action:first-child span {
-  font-size: 12px;
+  font-size: 0.8571rem;
   line-height: 1;
 }
 
@@ -161,7 +161,7 @@
 .detail-summary h1 {
   margin-top: 11px;
   font-family: var(--sans);
-  font-size: clamp(28px, 3vw, 35px);
+  font-size: clamp(2rem, 3vw, 2.5rem);
   font-weight: 600;
   line-height: 1.08;
 }
@@ -173,7 +173,7 @@
 }
 
 .detail-price {
-  font-size: 29px;
+  font-size: 2.0714rem;
   font-weight: 600;
   line-height: 1;
 }
@@ -183,7 +183,7 @@
   border-radius: 7px;
   background: #f8e5e1;
   color: #9a493e;
-  font-size: 11px;
+  font-size: 0.7857rem;
 }
 
 .retail-price {
@@ -196,12 +196,12 @@
   border-radius: 7px;
   background: var(--soft);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.7857rem;
 }
 
 .retail-price strong {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 1.0714rem;
 }
 
 .detail-meta {
@@ -211,7 +211,7 @@
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.7857rem;
 }
 
 .detail-meta span::before {
@@ -271,7 +271,7 @@
 .bundle-panel h2,
 .similar-heading h2 {
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -284,7 +284,7 @@
   grid-template-columns: 120px 1fr;
   gap: 10px;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .detail-facts dt {
@@ -297,7 +297,7 @@
 
 .description {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: 0.9286rem;
 }
 
 .description p {
@@ -332,7 +332,7 @@
   background: var(--soft);
   color: var(--muted);
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 1.7143rem;
 }
 
 .seller-avatar svg {
@@ -388,14 +388,14 @@
   border-radius: 20px;
   background: #dcf2df;
   color: #3d7a4b;
-  font-size: 10px;
+  font-size: 0.7857rem;
   font-weight: 600;
 }
 
 .bundle-panel p {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.8571rem;
 }
 
 .similar-section {
@@ -412,7 +412,7 @@
 
 .similar-heading a {
   color: #3567ad;
-  font-size: 12px;
+  font-size: 0.8571rem;
   font-weight: 600;
 }
 

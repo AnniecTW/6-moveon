@@ -42,7 +42,7 @@
   background: var(--canvas);
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 14px;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -77,12 +77,12 @@
 }
 .messaging__title {
   margin: 0;
-  font-size: clamp(30px, 3vw, 38px);
+  font-size: clamp(2.1429rem, 3vw, 2.7143rem);
 }
 .messaging__subtitle {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 0.9643rem;
 }
 .messaging__header-actions {
   position: relative;
@@ -102,7 +102,7 @@
   width: 100%;
   height: 42px;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9286rem;
   padding: 0 16px 0 36px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -145,7 +145,7 @@
 .messaging__pill {
   flex: 1;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   font-weight: 500;
   text-transform: capitalize;
   padding: 7px 0;
@@ -203,7 +203,7 @@
   align-items: center;
   justify-content: center;
   font-family: Georgia, serif;
-  font-size: 16px;
+  font-size: 1.1429rem;
   border: 1px solid var(--border);
   overflow: hidden;
 }
@@ -223,19 +223,19 @@
   gap: 8px;
 }
 .messaging__row-name {
-  font-size: 13px;
+  font-size: 0.9286rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .messaging__row-time {
-  font-size: 11px;
+  font-size: 0.7857rem;
   color: var(--muted);
   flex-shrink: 0;
 }
 .messaging__row-contact {
-  font-size: 12px;
+  font-size: 0.8571rem;
   color: var(--muted);
   margin-top: 1px;
   display: flex;
@@ -249,7 +249,7 @@
 }
 .messaging__row-preview {
   flex: 1;
-  font-size: 12px;
+  font-size: 0.8571rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -264,14 +264,14 @@
 }
 .messaging__row-bundle {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 0.7857rem;
   font-weight: 500;
   color: #7a5f1a;
 }
 
 /* role tag + unread pill */
 .messaging__tag {
-  font-size: 10px;
+  font-size: 0.7857rem;
   padding: 0 5px;
   border-radius: 4px;
   border: 1px solid var(--border);
@@ -286,7 +286,7 @@
   border-radius: var(--radius-pill);
   background: var(--gold);
   color: #3a2f14;
-  font-size: 11px;
+  font-size: 0.7857rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -332,14 +332,14 @@
   gap: 8px;
 }
 .messaging__chat-title {
-  font-size: 14.5px;
+  font-size: 1.0357rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .messaging__chat-sub {
-  font-size: 13px;
+  font-size: 0.9286rem;
   color: var(--muted);
   margin-top: 1px;
 }
@@ -355,13 +355,13 @@
   align-items: center;
   justify-content: center;
   font-family: Georgia, serif;
-  font-size: 16px;
+  font-size: 1.1429rem;
   overflow: hidden;
   flex-shrink: 0;
 }
 .messaging__chat-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .messaging__badge-unavailable {
-  font-size: 11px;
+  font-size: 0.7857rem;
   font-weight: 500;
   color: #7a3a3a;
   background: #f7eded;
@@ -376,7 +376,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -384,7 +384,7 @@
   flex-shrink: 0;
 }
 .messaging__view-unavailable {
-  font-size: 12px;
+  font-size: 0.8571rem;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -417,7 +417,7 @@
   background: var(--border);
 }
 .messaging__day span {
-  font-size: 10.5px;
+  font-size: 0.7857rem;
   color: var(--muted);
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -435,7 +435,7 @@
 .messaging__bubble {
   max-width: 68%;
   padding: 9px 14px;
-  font-size: 13.5px;
+  font-size: 0.9643rem;
   line-height: 1.5;
   border: 1px solid var(--border);
   background: var(--soft);
@@ -459,10 +459,10 @@
 }
 .messaging__msg--mine .messaging__meta { padding-right: 2px; }
 .messaging__msg--theirs .messaging__meta { padding-left: 2px; }
-.messaging__meta-time { font-size: 11px; color: var(--muted); }
-.messaging__meta-sending { font-size: 11px; color: var(--muted); }
+.messaging__meta-time { font-size: 0.7857rem; color: var(--muted); }
+.messaging__meta-sending { font-size: 0.7857rem; color: var(--muted); }
 .messaging__meta-failed {
-  font-size: 11px;
+  font-size: 0.7857rem;
   color: var(--red);
   display: flex;
   align-items: center;
@@ -470,7 +470,7 @@
 }
 .messaging__retry {
   font: inherit;
-  font-size: 11px;
+  font-size: 0.7857rem;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -548,7 +548,7 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
-  font-size: 24px;
+  font-size: 1.7143rem;
   cursor: pointer;
 }
 
@@ -576,12 +576,12 @@
 }
 .messaging__request-icon { color: var(--gold); flex-shrink: 0; margin-top: 2px; display: flex; }
 .messaging__request-label {
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   font-weight: 600;
   color: var(--ink);
 }
 .messaging__request-meta {
-  font-size: 11.5px;
+  font-size: 0.8214rem;
   color: var(--muted);
   margin-top: 1px;
 }
@@ -591,14 +591,14 @@
   gap: 6px;
   margin-top: 10px;
 }
-.messaging__request-price-label { font-size: 11.5px; color: var(--muted); }
+.messaging__request-price-label { font-size: 0.8214rem; color: var(--muted); }
 .messaging__request-price {
-  font-size: 15px;
+  font-size: 1.0714rem;
   font-weight: 600;
   color: var(--ink);
 }
 .messaging__status-pill {
-  font-size: 11px;
+  font-size: 0.7857rem;
   font-weight: 500;
   text-transform: capitalize;
   padding: 3px 12px;
@@ -627,13 +627,13 @@
   gap: 8px;
 }
 .messaging__request-confirm {
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--ink);
   margin-bottom: 8px;
 }
 .messaging__btn {
   font: inherit;
-  font-size: 12px;
+  font-size: 0.8571rem;
   font-weight: 500;
   padding: 0 14px;
   min-height: 32px;
@@ -650,14 +650,14 @@
 }
 .messaging__btn:disabled { opacity: 0.5; cursor: default; }
 .messaging__request-processing {
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .messaging__request-error {
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--red);
   display: flex;
   align-items: center;
@@ -674,7 +674,7 @@
 }
 .messaging__composer-note {
   padding: 4px 4px 2px;
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--muted);
   text-align: center;
 }
@@ -703,7 +703,7 @@
   flex: 1;
   min-width: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9286rem;
   padding: 0 16px;
   min-height: 44px;
   border: 1px solid var(--border);
@@ -717,7 +717,7 @@
   align-items: center;
   gap: 7px;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9286rem;
   font-weight: 500;
   padding: 0 20px;
   min-height: 44px;
@@ -779,7 +779,7 @@
   border-radius: 50%;
   background: rgba(41, 38, 33, 0.75);
   color: #fff;
-  font-size: 12px;
+  font-size: 0.8571rem;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -815,14 +815,14 @@
 }
 .messaging__empty-title {
   font-family: Georgia, serif;
-  font-size: 16px;
+  font-size: 1.1429rem;
   font-weight: 600;
   color: var(--ink);
   margin: 0;
 }
 .messaging__empty-text {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 0.9286rem;
   max-width: 300px;
   line-height: 1.5;
 }
@@ -832,12 +832,12 @@
   text-align: center;
 }
 .messaging__list-empty-title {
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
 .messaging__list-empty-body {
-  font-size: 12.5px;
+  font-size: 0.8929rem;
   color: var(--muted);
   margin-top: 6px;
   line-height: 1.5;

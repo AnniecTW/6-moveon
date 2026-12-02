@@ -2,7 +2,7 @@
 .analytics {
   width: 100%;
   padding-block: 22px 64px;
-  font-size: 16px;
+  font-size: 1.1429rem;
   line-height: 1.55;
 }
 .analytics-heading {
@@ -10,7 +10,7 @@
   border-bottom: 1px solid var(--border);
 }
 .analytics-heading h1 {
-  font-size: clamp(34px, 4.5vw, 50px);
+  font-size: clamp(2.4286rem, 4.5vw, 3.5714rem);
 }
 .analytics-subtitle {
   max-width: 72ch;
@@ -28,7 +28,7 @@
   display: grid;
   gap: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-filters select {
   min-width: 180px;
@@ -42,7 +42,7 @@
 .analytics-source-note {
   flex-basis: 100%;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-kpis {
   display: grid;
@@ -63,15 +63,15 @@
 }
 .analytics-kpi-label {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-kpi-value {
-  font: 500 30px/1.2 var(--serif);
+  font: 500 2.1429rem/1.2 var(--serif);
   color: var(--ink);
 }
 .analytics-kpi-detail {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-code {
   justify-self: start;
@@ -79,7 +79,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--muted);
-  font: 600 12px/1.5 system-ui, sans-serif;
+  font: 600 0.8571rem/1.5 system-ui, sans-serif;
   letter-spacing: 0.04em;
 }
 .analytics-section {
@@ -87,7 +87,7 @@
 }
 .analytics-section > h2 {
   margin-bottom: 14px;
-  font-size: 30px;
+  font-size: 2.1429rem;
 }
 .analytics-grid {
   display: grid;
@@ -108,7 +108,7 @@
   grid-column: 1 / -1;
 }
 .analytics-card h3 {
-  font: 500 19px/1.4 var(--serif);
+  font: 500 1.3571rem/1.4 var(--serif);
 }
 .analytics-card h3 .analytics-code {
   margin-right: 4px;
@@ -120,11 +120,11 @@
 }
 .analytics-caption {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-data summary {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
   cursor: pointer;
 }
 .analytics-data table,
@@ -132,7 +132,7 @@
   width: 100%;
   margin-top: 6px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 1rem;
 }
 .analytics-data th,
 .analytics-data td,
