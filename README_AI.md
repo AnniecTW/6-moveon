@@ -41,7 +41,7 @@ Natural-language listing search and the AI Bundle Builder address two main buyer
 
 #### Listing Photo Autofill
 
-1. **User input.** Sellers upload listing photos. Analysis starts after the upload completes, and the **Fill details from photos** button can also start it. [Analysis triggers][photo-trigger]
+1. **User input.** Sellers upload listing photos, then click **Fill details from photos**. Analysis only runs when the seller clicks the button. [Analysis trigger][photo-trigger]
 2. **Input preprocessing.** The browser submits the first three photo IDs, or all available IDs if there are fewer than three. The service resizes each image to fit within 1024 by 1024 pixels, converts them to RGB, and prepares the allowed item types and conditions. [Photo selection][photo-selection] · [Image preparation][photo-preparation]
 3. **Model.** The application uses `gemini-3.5-flash-lite` to suggest listing details from the images and allowed field values. [Photo model configuration][photo-model]
 4. **Output generation.** The model returns structured JSON with suggestions for the title, description, item type ID, and condition. [Field prompt and options][photo-prompt]
@@ -51,6 +51,7 @@ Natural-language listing search and the AI Bundle Builder address two main buyer
 
 ### Search Guardrails
 
+- **Access and rate limits.** AI mode needs a signed-in campus account. Signed-out visitors who turn it on get keyword results and a prompt to log in. Each user can run 20 AI searches in a 600-second window. After that, the page shows keyword results and asks them to try again later. The count is kept in a database-backed cache, so the limit holds across PythonAnywhere workers and reloads. The assignment demo routes (`/listings/manual/`, `/listings/render/`, `/listings/cbv-base/`, `/listings/cbv-generic/`) are keyword-only. [Access checks][search-access]
 - **Input and candidate limits.** `BrowseForm` limits the query to 200 characters. An empty query skips model inference and shows the normal browse results. A missing or invalid search mode defaults to keyword search. An AI query with an empty initial candidate pool shows an empty result without running inference. [Query validation][browse-form] · [Search mode and empty input][search-entry]
 - **Model input and generation limits.** The Llama payload limits titles to 120 characters, category labels to 100, condition values to 50, and descriptions to 280. Generation is limited to 64 new tokens. The application passes an attention mask, `max_time=60`, and checks elapsed generation time when the call returns. This is not a strict wall-clock request deadline. [Field limits][search-payload] · [Generation timing][search-generation]
 - **Result validation.** MiniLM admits candidates at a 0.30 cosine retrieval cutoff so Llama can inspect use-case matches. Django parses Llama's `ids` array, discards noninteger, duplicate, and noncandidate IDs, and keeps at most five. It rechecks that the listings remain active and satisfy selected filters. These cutoffs still need held-out validation before quality claims. [Semantic retrieval](marketplace/search_semantic.py) · [ID parsing][search-parse] · [Database recheck][search-result-query]
@@ -68,8 +69,9 @@ Natural-language listing search and the AI Bundle Builder address two main buyer
 
 ### Photo Autofill Guardrails
 
-- **Upload and analysis checks.** The upload endpoint rejects empty, oversized, unreadable, or unsupported images, with a limit of 5 MiB per file. The analysis endpoint requires a signed-in user, validates ownership and the submitted IDs, and accepts one to three uploaded photos. A seller with a URL-only photo can upload the image or enter the details manually. A cache-based limit allows five analyses per user in a 600-second window. [Upload validation][photo-upload] · [Analysis checks and rate limit][photo-analysis]
-- **Request limits and field validation.** Each Gemini attempt has a 15-second timeout and a 512-token output limit. The application retries once on `ServiceUnavailable`. For recognizable items, the service trims titles and descriptions and clears invalid item type or condition values. Sellers can enter the details manually if analysis fails or produces no usable suggestions. [Request and retry][photo-request] · [Field validation][photo-validate]
+- **Upload checks.** The upload endpoint accepts still JPEG, PNG, and WebP images up to 5 MiB and rejects GIFs and animated images. Every upload is re-encoded, which removes EXIF data such as GPS location and camera details. When `GOOGLE_VISION_API_KEY` is set, Cloud Vision SafeSearch checks a 1024-pixel copy. The upload is refused if adult or violent content is likely, or racy content is very likely. If SafeSearch can't be reached, the upload is refused rather than saved unchecked. Message images go through the same checks. [Upload validation][photo-upload] · [Image cleaning and SafeSearch][photo-safety]
+- **Analysis checks.** The analysis endpoint requires a signed-in user, validates ownership and the submitted IDs, and accepts one to three uploaded photos. Older photos added by URL can't be analyzed. A database-backed cache limits each user to five analyses in a 600-second window, shared across workers. [Analysis checks and rate limit][photo-analysis]
+- **Request limits and field validation.** Each Gemini attempt has a 45-second timeout and a 2,048-token output limit, with SDK retries disabled. If `gemini-3.5-flash-lite` is unavailable, times out, or returns invalid JSON, the service tries `gemini-3.6-flash` once. For recognizable items, the service trims titles and descriptions and clears invalid item type or condition values. Sellers can enter the details manually if analysis fails or produces no usable suggestions. [Request and retry][photo-request] · [Field validation][photo-validate]
 - **Autofill and changed photos.** After a successful response, the browser compares the complete current photo ID sequence with the sequence captured before the request. A change in length or in any ID position skips autofill and prompts the seller to analyze the photos again. Uploading, removing, or reordering photos updates the ID list immediately. The browser fills empty fields by default. If all four target fields already contain values, it asks for confirmation before replacing them. [Photo comparison][photo-change] · [Photo ID updates][photo-ids] · [Field updates][photo-fill]
 
 ## S2.2: Architecture Explanation
@@ -166,7 +168,7 @@ MoveOn uses `gemini-3.5-flash-lite`, a hosted multimodal model available through
 
 The project README explains environment setup, server startup, and model downloads. [AI feature setup][ai-setup]
 
-Local search uses `LOCAL_LLM_MODEL_ID` and `HF_TOKEN`. Bundling and photo autofill share `GEMINI_API_KEY`. [AI settings][ai-settings] Production replaces the two local search models with hosted APIs; see [Production Deployment and Monitoring](#production-deployment-and-monitoring).
+Local search uses `LOCAL_LLM_MODEL_ID` and `HF_TOKEN`. Bundling and photo autofill share `GEMINI_API_KEY`. SafeSearch upload checks use `GOOGLE_VISION_API_KEY` and are skipped when it is blank. [AI settings][ai-settings] Production replaces the two local search models with hosted APIs; see [Production Deployment and Monitoring](#production-deployment-and-monitoring).
 
 ## Production Deployment and Monitoring
 
@@ -181,7 +183,7 @@ PythonAnywhere's free tier (about 512 MB of disk, allowlisted outbound hosts) ca
 - **Reranker choice.** On the 17 A9 cases, `gpt-oss-20b` cut irrelevant results from 13 to 3 (precision 0.76 to 0.93) at a small nDCG cost, in about 0.34 s per search ([`compare_ranking_backends`](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/marketplace/management/commands/compare_ranking_backends.py), [results](https://github.com/AnniecTW/6-moveon/blob/evaluation-tools/docs/search-calibration/ranking_comparison.json)). Rate limits and timeouts fall back to the embedding results.
 - **Analytics (A10).** Every search is logged as an [`AISearchLog`](marketplace/models.py) row with stage timing, token counts, and error codes. The staff-only dashboard at `/analytics/ai-search/` answers nine performance, user-behavior, and cost questions ([`ai_analytics.py`](marketplace/ai_analytics.py)).
 
-Production `.env` additions (keys are never committed): `EMBEDDING_BACKEND=gemini`, `LOCAL_LLM_ENABLED=true`, `LLM_RANKING_BACKEND=groq`, `GROQ_API_KEY`, `GEMINI_API_KEY`. After deploying, run `migrate`, `collectstatic`, `ensure_reviewer_account` (prompts for the password), and optionally `seed_ai_search_logs --replace` for simulated history.
+Production `.env` additions (keys are never committed): `EMBEDDING_BACKEND=gemini`, `LOCAL_LLM_ENABLED=true`, `LLM_RANKING_BACKEND=groq`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_VISION_API_KEY`. After deploying, run `migrate` (it also creates the cache table), `collectstatic`, `ensure_reviewer_account` (prompts for the password), and optionally `seed_ai_search_logs --replace` for simulated history.
 
 ## Part 3: Evaluation of the Integrated Features
 
@@ -320,12 +322,12 @@ The command needs `HF_TOKEN` in `.env` for the gated Llama model. Each run write
 [pricing-preview]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/views.py#L361
 [pricing-form-ui]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/templates/marketplace/listing_form.html#L123
 [pricing-save]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/forms.py#L251
-[photo-trigger]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/templates/marketplace/listing_form.html#L324
-[photo-selection]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/templates/marketplace/listing_form.html#L255
-[photo-preparation]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/image_analysis.py#L27
-[photo-model]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/image_analysis.py#L15
-[photo-prompt]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/image_analysis.py#L60
-[photo-fill]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/templates/marketplace/listing_form.html#L292
+[photo-trigger]: templates/marketplace/listing_form.html
+[photo-selection]: templates/marketplace/listing_form.html
+[photo-preparation]: marketplace/image_analysis.py
+[photo-model]: marketplace/image_analysis.py
+[photo-prompt]: marketplace/image_analysis.py
+[photo-fill]: templates/marketplace/listing_form.html
 [search-parse]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/local_llm.py#L57
 [search-relevance]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/local_llm.py#L124
 [search-fallback]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/browse.py#L223
@@ -335,12 +337,14 @@ The command needs `HF_TOKEN` in `.env` for the gated Llama model. Each run write
 [bundle-swap]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/bundles/views.py#L319
 [pricing-type-view]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/views.py#L382
 [pricing-similarity]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/pricing/semantic.py#L74
-[photo-upload]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/views.py#L524
-[photo-analysis]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/views.py#L605
-[photo-request]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/image_analysis.py#L80
-[photo-validate]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/image_analysis.py#L98
-[photo-change]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/templates/marketplace/listing_form.html#L287
-[photo-ids]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/static/marketplace/listing_photos.js#L51
+[photo-upload]: marketplace/views.py
+[photo-analysis]: marketplace/views.py
+[photo-request]: marketplace/image_analysis.py
+[photo-validate]: marketplace/image_analysis.py
+[photo-change]: templates/marketplace/listing_form.html
+[photo-ids]: static/marketplace/listing_photos.js
+[photo-safety]: marketplace/image_safety.py
+[search-access]: marketplace/browse.py
 [search-rank]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/marketplace/local_llm.py#L249
 [a6-findings]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/llm-test/Part-1.2_Study-results_N-shot-prompt-engineering/findings.txt#L3
 [a6-summary]: https://github.com/AnniecTW/6-moveon/blob/523e484f4e4af3a09bc7cafaa5c9c2cdacb5dbda/llm-test/Part-1.2_Study-results_N-shot-prompt-engineering/summary.csv#L2
