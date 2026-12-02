@@ -562,3 +562,83 @@ class AISearchLog(models.Model):
 
     def __str__(self):
         return f"{self.get_mode_display()} search {self.query[:40]!r} ({self.state or 'keyword'})"
+
+
+class ContentReport(models.Model):
+    """A user's report about a listing or a message, reviewed by staff in the admin."""
+
+    class Reason(models.TextChoices):
+        PROHIBITED = "prohibited", "Prohibited or unsafe item"
+        MISLEADING = "misleading", "Misleading or wrong details"
+        SCAM = "scam", "Scam or fraud"
+        OFFENSIVE = "offensive", "Offensive or explicit content"
+        HARASSMENT = "harassment", "Harassment or threats"
+        SPAM = "spam", "Spam"
+        OTHER = "other", "Something else"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        RESOLVED = "resolved", "Resolved"
+        DISMISSED = "dismissed", "Dismissed"
+
+    LISTING_REASONS = (Reason.PROHIBITED, Reason.MISLEADING, Reason.SCAM, Reason.OFFENSIVE,
+                       Reason.SPAM, Reason.OTHER)
+    MESSAGE_REASONS = (Reason.HARASSMENT, Reason.SCAM, Reason.OFFENSIVE, Reason.SPAM, Reason.OTHER)
+
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="content_reports",
+    )
+    # Kept when the listing or message is deleted, so staff still see the snapshot.
+    listing = models.ForeignKey(
+        Listing, null=True, blank=True, on_delete=models.SET_NULL, related_name="reports",
+    )
+    message = models.ForeignKey(
+        "messaging.Message", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="reports",
+    )
+    reason = models.CharField(max_length=20, choices=Reason.choices)
+    details = models.TextField(max_length=500, blank=True)
+    snapshot = models.TextField(
+        blank=True, help_text="The listing title or message text when it was reported.",
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    staff_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(listing__isnull=True) | models.Q(message__isnull=True),
+                name="content_report_single_target",
+            ),
+            models.UniqueConstraint(
+                fields=["reporter", "listing"], condition=models.Q(listing__isnull=False),
+                name="content_report_once_per_listing",
+            ),
+            models.UniqueConstraint(
+                fields=["reporter", "message"], condition=models.Q(message__isnull=False),
+                name="content_report_once_per_message",
+            ),
+        ]
+
+    @property
+    def target_type(self):
+        if self.listing_id:
+            return "Listing"
+        if self.message_id:
+            return "Message"
+        return "Deleted"
+
+    @property
+    def reported_user(self):
+        """The seller of a reported listing, or the sender of a reported message."""
+        if self.listing_id:
+            return self.listing.seller
+        if self.message_id:
+            return self.message.sender
+        return None
+
+    def __str__(self):
+        return f"{self.target_type} report: {self.get_reason_display()} ({self.get_status_display()})"

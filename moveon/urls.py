@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from marketplace import views
 from marketplace import oauth
+from marketplace import content_reports
 from messaging import api as messaging_api
 from bundles import messaging as bundle_messaging
 
@@ -36,6 +37,8 @@ urlpatterns = [
     path("api/messaging/requests/<str:request_id>/decision/", messaging_api.api_guard(messaging_api.request_decision), name="messaging_request_decision"),
     path("api/messaging/uploads/", messaging_api.api_guard(messaging_api.upload), name="messaging_upload"),
     path("api/messaging/attachments/<str:image_id>/", messaging_api.api_guard(messaging_api.attachment), name="messaging_attachment"),
+    path("api/reports/listings/<int:primary_key>/", content_reports.report_listing, name="report_listing"),
+    path("api/reports/messages/<int:message_id>/", content_reports.report_message, name="report_message"),
     path("account/", views.account_view, name="account"),
     path("account/logout/", views.account_logout_view, name="account_logout"),
     path("account/verify/", views.account_verify_view, name="account_verify"),

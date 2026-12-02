@@ -10,7 +10,7 @@
     />
     <title>{% block title %}MoveOn{% endblock %}</title>
     <link rel="icon" href="{% static 'img/favicon.svg' %}?v=3" type="image/svg+xml" />
-    <link rel="stylesheet" href="{% static 'css/marketplace.css' %}?v=listing-form-14" />
+    <link rel="stylesheet" href="{% static 'css/marketplace.css' %}?v=report-1" />
     <link rel="stylesheet" href="{% static 'css/bundles/wizard.css' %}" />
     {% block extra_head %}{% endblock %}
   </head>
@@ -35,6 +35,10 @@
     {% endblock %}
     </div>
     {% block overlay_content %}{% endblock %}
+    {% if campus_access %}
+      {% include "marketplace/partials/_report_dialog.html" %}
+      <script src="{% static 'js/marketplace/report.js' %}?v=1"></script>
+    {% endif %}
     <script type="module">
       import { setupHeader } from "{% static 'js/marketplace/header.js' %}?v=2";
       setupHeader();

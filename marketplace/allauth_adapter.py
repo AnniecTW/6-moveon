@@ -94,6 +94,8 @@ class CampusSocialAccountAdapter(DefaultSocialAccountAdapter):
         else:
             user = sociallogin.user if sociallogin.is_existing else User.objects.filter(google_subject=subject).first()
             if user:
+                if user.account_status == User.AccountStatus.SUSPENDED:
+                    self.reject(request, "This account has been suspended. Contact the MoveOn team if you think this is a mistake.")
                 if not account_usable(user):
                     self.reject(request, "This account is unavailable.")
                 if user.email.lower() != email:

@@ -140,6 +140,7 @@ def page(request):
             "decision": reverse("messaging_request_decision", args=["__id__"]),
             "upload": reverse("messaging_upload"),
             "attachment": reverse("messaging_attachment", args=["__id__"]),
+            "report": reverse("report_message", args=[0]).replace("/0/", "/__id__/"),
             "account": reverse("account"), "home": reverse("home"),
         },
     })

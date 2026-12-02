@@ -114,6 +114,9 @@
           <a class="button primary seller-button" href="{% url 'messages' %}?listing={{ listing.pk }}">Message Seller</a>
         {% endif %}
         <button class="button seller-button" type="button">♡ Save Listing</button>
+        {% if campus_access and request.user.pk != listing.seller_id and not preview_mode %}
+          <button class="report-link listing-report-link" type="button" data-report-listing="{% url 'report_listing' primary_key=listing.pk %}">Report listing</button>
+        {% endif %}
       </section>
 
       {% if listing.bundle_eligible %}
@@ -143,4 +146,17 @@
     </div>
   </section>
 </article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.querySelector("[data-report-listing]")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    window.MoveOnReport?.open({
+      url: button.dataset.reportListing,
+      kind: "listing",
+      onReported: () => { button.textContent = "Reported"; button.disabled = true; },
+    });
+  });
+</script>
 {% endblock %}
