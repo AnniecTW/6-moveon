@@ -2,6 +2,7 @@
 
 import json
 import uuid
+from datetime import timedelta
 from functools import wraps
 
 from django.core.exceptions import ValidationError
@@ -22,6 +23,9 @@ from .models import Conversation, Message, MessageImage
 
 PAGE_SIZE = 30
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+# Unsent uploads per user. At the cap, uploads older than a day are removed.
+MAX_UNSENT_IMAGES = 30
+UNSENT_IMAGE_MAX_AGE = timedelta(hours=24)
 
 
 def error(message, status=400, code="invalid_request"):
@@ -291,9 +295,23 @@ def mark_read(request, conversation_id):
                          "unreadCount": conversation.messages.filter(is_read=False).exclude(sender=request.user).count()})
 
 
+def has_room_for_upload(user):
+    """Check the unsent-upload cap, clearing this user's day-old unsent images if needed."""
+    unsent = MessageImage.objects.filter(uploader=user, message__isnull=True)
+    if unsent.count() < MAX_UNSENT_IMAGES:
+        return True
+    # Delete one by one so each file is removed from storage too.
+    for image in unsent.filter(created_at__lt=timezone.now() - UNSENT_IMAGE_MAX_AGE):
+        image.delete()
+    return unsent.count() < MAX_UNSENT_IMAGES
+
+
 @require_POST
 def upload(request):
     conversation = participant(request, request.POST.get("conversationId"))
+    if not has_room_for_upload(request.user):
+        return error("You have too many unsent images. Send or remove some before adding more.",
+                     429, "too_many_unsent_images")
     try:
         cleaned = prepare_upload(request.FILES.get("file"), max_bytes=MAX_IMAGE_BYTES)
     except ImageRejected as exc:

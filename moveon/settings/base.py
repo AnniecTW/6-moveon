@@ -170,6 +170,15 @@ DATABASES = {
 }
 
 
+# Stored in the database so rate limits and cached results are shared by every
+# worker and survive reloads. Migration marketplace 0028 creates the table.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "moveon_cache",
+    }
+}
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
